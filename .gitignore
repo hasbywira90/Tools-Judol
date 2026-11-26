@@ -1,0 +1,11 @@
+# Sumber blocklist pihak ketiga (unduh dengan git clone, lihat README.md)
+dns-blocklists/
+anti-gambling-domains/
+identifying-indonesian-gambling-websites-using-multimodal-late-fusion-technique/
+
+# File editor/lokal
+.github/
+__pycache__/
+*.pyc
+*.tmp
+3_SCRIPT/out/

@@ -1,0 +1,17 @@
+# Seed nama/merek mencurigakan. Satu per baris (nama atau domain).
+# Tulis di bawah [judol] atau [pinjol].
+[judol]
+sabet21
+mami188
+sukitoto
+royal138
+jagoledak
+guetoto
+bighoki
+hoki777
+dewi11
+apigacor88
+nirwana88
+paduka500
+
+[pinjol]

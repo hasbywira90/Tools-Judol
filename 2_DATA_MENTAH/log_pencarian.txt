@@ -1,0 +1,79 @@
+  (kuota urlscan habis: 100 pencarian/jam tanpa API key, tunggu 182 dtk)
+[1/77] [judol] page.title:"slot gacor": 100 hasil, +61 | total kandidat 2027
+[2/77] [judol] page.title:"slot online": 100 hasil, +24 | total kandidat 2051
+[3/77] [judol] page.title:"situs judi": 100 hasil, +3 | total kandidat 2054
+[4/77] [judol] page.title:"togel": 100 hasil, +37 | total kandidat 2091
+[5/77] [judol] page.title:"judi bola": 100 hasil, +3 | total kandidat 2094
+[6/77] [judol] page.title:"slot88": 100 hasil, +3 | total kandidat 2097
+[7/77] [judol] page.title:"maxwin": 100 hasil, +6 | total kandidat 2103
+[8/77] [judol] page.title:"slot zeus": 100 hasil, +0 | total kandidat 2103
+[9/77] [judol] page.title:"pragmatic play": 100 hasil, +2 | total kandidat 2105
+[10/77] [judol] page.title:"rtp slot": 100 hasil, +0 | total kandidat 2105
+[11/77] [judol] page.title:"bandar togel": 100 hasil, +0 | total kandidat 2105
+[12/77] [judol] page.title:"daftar slot": 100 hasil, +0 | total kandidat 2105
+[13/77] [judol] page.title:"situs slot": 100 hasil, +10 | total kandidat 2115
+[14/77] [judol] page.title:"agen judi": 100 hasil, +3 | total kandidat 2118
+[15/77] [judol] page.title:"slot demo": 100 hasil, +0 | total kandidat 2118
+[16/77] [judol] page.title:"link alternatif": 100 hasil, +15 | total kandidat 2133
+[17/77] [judol] page.title:"gacor hari ini": 100 hasil, +2 | total kandidat 2135
+[18/77] [judol] page.title:"slot deposit": 100 hasil, +5 | total kandidat 2140
+[19/77] [judol] page.title:"casino online": 100 hasil, +16 | total kandidat 2156
+[20/77] [judol] page.title:"sbobet": 100 hasil, +5 | total kandidat 2161
+[21/77] [judol] page.title:"live casino": 100 hasil, +14 | total kandidat 2175
+[22/77] [judol] page.title:"bocoran slot": 100 hasil, +0 | total kandidat 2175
+[23/77] [judol] page.title:"slot thailand": 100 hasil, +4 | total kandidat 2179
+[24/77] [judol] page.title:"slot gampang menang": 100 hasil, +1 | total kandidat 2180
+[25/77] [judol] page.title:"gates of olympus": 100 hasil, +13 | total kandidat 2193
+[26/77] [judol] page.title:"sweet bonanza": 100 hasil, +31 | total kandidat 2224
+[27/77] [judol] page.title:"toto macau": 100 hasil, +46 | total kandidat 2270
+[28/77] [judol] page.title:"situs toto": 100 hasil, +27 | total kandidat 2297
+[29/77] [judol] page.title:"togel online": 100 hasil, +9 | total kandidat 2306
+[30/77] [judol] page.title:"slot dana": 100 hasil, +55 | total kandidat 2361
+[31/77] [judol] page.title:"slot pulsa": 100 hasil, +62 | total kandidat 2423
+[32/77] [judol] page.title:"scatter hitam": 100 hasil, +72 | total kandidat 2495
+[33/77] [judol] page.title:"mahjong ways": 100 hasil, +56 | total kandidat 2551
+[34/77] [judol] page.title:"bonus new member": 100 hasil, +41 | total kandidat 2592
+[35/77] [judol] page.title:"slot777": 100 hasil, +35 | total kandidat 2627
+[36/77] [judol] page.title:"judi online": 100 hasil, +28 | total kandidat 2655
+[37/77] [judol] page.title:"parlay": 100 hasil, +42 | total kandidat 2697
+[38/77] [judol] page.title:"taruhan bola": 100 hasil, +51 | total kandidat 2748
+[39/77] [judol] page.title:"slot gacor" AND page.country:ID: 48 hasil, +0 | total kandidat 2748
+[40/77] [judol] page.title:"toto" AND page.title:"togel": 100 hasil, +1 | total kandidat 2749
+[41/77] [judol] page.title:"sabet21": 0 hasil, +0 | total kandidat 2749
+[42/77] [judol] page.title:"mami188": 100 hasil, +2 | total kandidat 2751
+[43/77] [judol] page.title:"sukitoto": 13 hasil, +0 | total kandidat 2751
+[44/77] [judol] page.title:"royal138": 100 hasil, +0 | total kandidat 2751
+[45/77] [judol] page.title:"jagoledak": 100 hasil, +0 | total kandidat 2751
+[46/77] [judol] page.title:"guetoto": 4 hasil, +0 | total kandidat 2751
+[47/77] [judol] page.title:"bighoki": 65 hasil, +0 | total kandidat 2751
+[48/77] [judol] page.title:"hoki777": 15 hasil, +0 | total kandidat 2751
+[49/77] [judol] page.title:"dewi11": 100 hasil, +1 | total kandidat 2752
+[50/77] [judol] page.title:"apigacor88": 100 hasil, +0 | total kandidat 2752
+[51/77] [judol] page.title:"nirwana88": 22 hasil, +0 | total kandidat 2752
+[52/77] [judol] page.title:"paduka500": 33 hasil, +0 | total kandidat 2752
+[53/77] [pinjol] page.title:"pinjaman online": 3 hasil, +1 | total kandidat 2753
+[54/77] [pinjol] page.title:"pinjol": 5 hasil, +3 | total kandidat 2756
+[55/77] [pinjol] page.title:"pinjaman dana": 3 hasil, +3 | total kandidat 2759
+[56/77] [pinjol] page.title:"pinjaman tanpa jaminan": 1 hasil, +1 | total kandidat 2760
+[57/77] [pinjol] page.title:"dana tunai": 13 hasil, +9 | total kandidat 2769
+[58/77] [pinjol] page.title:"pinjaman cepat": 1 hasil, +0 | total kandidat 2769
+[59/77] [pinjol] page.title:"cepat cair": 20 hasil, +6 | total kandidat 2775
+[60/77] [pinjol] page.title:"langsung cair": 25 hasil, +7 | total kandidat 2782
+[61/77] [pinjol] page.title:"pinjaman uang": 0 hasil, +0 | total kandidat 2782
+[62/77] [pinjol] page.title:"aplikasi pinjaman": 1 hasil, +0 | total kandidat 2782
+[63/77] [pinjol] page.title:"pinjaman ktp": 0 hasil, +0 | total kandidat 2782
+[64/77] [pinjol] page.title:"pinjaman tanpa bi checking": 0 hasil, +0 | total kandidat 2782
+[65/77] [pinjol] page.title:"kredit tanpa agunan": 21 hasil, +1 | total kandidat 2783
+[66/77] [pinjol] page.title:"pinjaman darurat": 0 hasil, +0 | total kandidat 2783
+[67/77] [pinjol] page.title:"dana cepat": 26 hasil, +14 | total kandidat 2797
+[68/77] [pinjol] page.title:"pinjaman mudah": 3 hasil, +1 | total kandidat 2798
+[69/77] [pinjol] page.title:"pinjaman bunga rendah": 0 hasil, +0 | total kandidat 2798
+[70/77] [pinjol] page.title:"pinjol cepat cair": 0 hasil, +0 | total kandidat 2798
+[71/77] [pinjol] page.title:"pinjol legal": 0 hasil, +0 | total kandidat 2798
+[72/77] [pinjol] page.title:"pinjaman tanpa ribet": 0 hasil, +0 | total kandidat 2798
+[73/77] [pinjol] page.title:"gadai bpkb": 11 hasil, +7 | total kandidat 2805
+[74/77] [pinjol] page.title:"pinjaman modal usaha": 0 hasil, +0 | total kandidat 2805
+[75/77] [pinjol] page.title:"pinjol tanpa slik": 0 hasil, +0 | total kandidat 2805
+[76/77] [pinjol] page.title:"pinjaman 5 menit cair": 0 hasil, +0 | total kandidat 2805
+[77/77] [pinjol] page.title:"limit pinjaman": 0 hasil, +0 | total kandidat 2805
+ditambahkan run ini: {'judol': 809, 'pinjol': 30} | total kandidat: {'judol': 2775, 'pinjol': 30} -> hasil\_candidates.csv

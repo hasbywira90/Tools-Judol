@@ -1,0 +1,9 @@
+Hasil deteksi link mencurigakan - 26 Nov 2026 15:13
+
+1_JUDOL     :   2196 domain  (3 file per 1000)
+2_PINJOL    :     19 domain  (1 file per 1000)
+3_GABUNGAN  :   2215 domain
+
+Kandidat lemah yang dibuang: 577
+Format nama: <kategori>_url_<nomor awal>-<nomor akhir>.txt (link) / _domain_ (domain saja)
+Cek duplikat: LULUS (0 duplikat, normalisasi sesuai aturan lomba)

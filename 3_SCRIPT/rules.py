@@ -1,0 +1,102 @@
+"""Aturan deteksi bersama: query pencarian, kata kunci, klasifikasi, whitelist."""
+
+# ---------------- Query pencarian urlscan ----------------
+JUDOL_Q = [f'page.title:"{k}"' for k in [
+    "slot gacor", "slot online", "situs judi", "togel", "judi bola", "slot88", "maxwin", "slot zeus",
+    "pragmatic play", "rtp slot", "bandar togel", "daftar slot", "situs slot", "agen judi", "slot demo",
+    "link alternatif", "gacor hari ini", "slot deposit", "casino online", "sbobet", "live casino",
+    "bocoran slot", "slot thailand", "slot gampang menang", "gates of olympus", "sweet bonanza",
+    "toto macau", "situs toto", "togel online", "slot dana", "slot pulsa", "scatter hitam",
+    "mahjong ways", "bonus new member", "slot777", "judi online", "parlay", "taruhan bola",
+]] + ['page.title:"slot gacor" AND page.country:ID', 'page.title:"toto" AND page.title:"togel"']
+
+PINJOL_Q = [f'page.title:"{k}"' for k in [
+    "pinjaman online", "pinjol", "pinjaman dana", "pinjaman tanpa jaminan", "dana tunai",
+    "pinjaman cepat", "cepat cair", "langsung cair", "pinjaman uang", "aplikasi pinjaman",
+    "pinjaman ktp", "pinjaman tanpa bi checking", "kredit tanpa agunan", "pinjaman darurat",
+    "dana cepat", "pinjaman mudah", "pinjaman bunga rendah", "pinjol cepat cair", "pinjol legal",
+    "pinjaman tanpa ribet", "gadai bpkb", "pinjaman modal usaha", "pinjol tanpa slik",
+    "pinjaman 5 menit cair", "limit pinjaman",
+]]
+
+# ---------------- Kata kunci ----------------
+JUDOL_KW = ["slot", "gacor", "togel", "judi", "judol", "maxwin", "scatter", "jackpot", "bandar",
+            "casino", "kasino", "toto", "sbobet", "pragmatic", "zeus", "mahjong", "rtp", "parlay",
+            "taruhan", "olympus", "bonanza", "sportsbook", "jp paus", "wd ", "depo"]
+JUDOL_STRICT = ["slot", "togel", "judi", "casino", "gacor", "maxwin", "sportsbook", "taruhan",
+                "sbobet", "jackpot", "scatter", "bandar", "parlay"]
+
+PINJOL_KW = ["pinjam", "pinjol", "kredit", "dana tunai", "cair", "tenor", "bunga", "limit",
+             "tanpa jaminan", "tanpa agunan", "bi checking", "slik", "ktp", "angsuran", "cicilan",
+             "dana cepat", "darurat", "gadai", "bpkb", "plafon", "apk"]
+PINJOL_STRICT = ["pinjam", "pinjol", "dana tunai", "cair", "tenor", "bunga", "tanpa jaminan",
+                 "tanpa agunan", "bi checking", "angsuran", "plafon", "limit pinjaman", "kredit"]
+
+ID_HINT = ["indonesia", "daftar", "login", "resmi", "terpercaya", "link alternatif", "deposit",
+           "pulsa", "dana", "gopay", "ovo", "terbaru", "hari ini", "2025", "2026"]
+
+# ---------------- Whitelist (situs resmi / berita / pemerintah) ----------------
+WHITE_SUFFIX = (".go.id", ".ac.id", ".sch.id", ".mil.id", ".gov", ".edu", ".or.id")
+WHITE_DOMAINS = {
+    # pinjol/fintech terdaftar OJK & bank
+    "kredivo.com", "kredivo.id", "akulaku.com", "akulaku.co.id", "easycash.id", "adakami.id",
+    "rupiahcepat.co.id", "julo.co.id", "danamas.co.id", "modalku.co.id", "investree.id",
+    "koinworks.com", "amartha.com", "indodana.id", "homecredit.co.id", "kreditpintar.com",
+    "uangme.id", "tunaiku.com", "kredito.id", "finmas.co.id", "danarupiah.id", "spinjam.com",
+    "atome.id", "kreditplus.com", "adira.co.id", "fifgroup.co.id", "bfi.co.id", "pegadaian.co.id",
+    "bca.co.id", "bri.co.id", "bni.co.id", "bankmandiri.co.id", "cimbniaga.co.id", "btn.co.id",
+    "danamon.co.id", "permatabank.com", "ocbc.id", "jenius.com", "dana.id", "ovo.id", "gopay.co.id",
+    "shopee.co.id", "tokopedia.com", "bukalapak.com", "traveloka.com", "blibli.com", "lazada.co.id",
+    # berita / referensi / platform umum
+    "kompas.com", "detik.com", "cnbcindonesia.com", "cnnindonesia.com", "kontan.co.id", "liputan6.com",
+    "tribunnews.com", "okezone.com", "tempo.co", "kumparan.com", "idntimes.com", "suara.com",
+    "sindonews.com", "antaranews.com", "bisnis.com", "katadata.co.id", "merdeka.com", "viva.co.id",
+    "google.com", "youtube.com", "facebook.com", "instagram.com", "twitter.com", "x.com", "tiktok.com",
+    "wikipedia.org", "apple.com", "microsoft.com", "linkedin.com", "medium.com", "github.com",
+    "urlscan.io", "cloudflare.com",
+    # pembiayaan resmi yang tertangkap di pencarian pinjol
+    "reksafinance.co.id", "moladinfinance.com", "lenteradana.co.id", "wom.co.id", "mandirifinance.co.id",
+    "mtf.co.id", "acc.co.id", "clipan.co.id", "oto.co.id", "mncfinance.com", "megafinance.co.id",
+}
+# judul yang menandakan situs ANTI judol/pinjol, edukasi, atau luar Indonesia -> bukan target
+NEGATIVE_TITLE = ["lapor pinjol", "laporkan", "lapor judi", "stop judi", "bahaya judi", "anti judi",
+                  "berantas", "satgas", "edukasi", "berlesen", "malaysia", "singapore", "philippines"]
+NEGATIVE_SUFFIX = (".my", ".sg", ".ph", ".com.my", ".com.sg")
+# platform hosting: blokir subdomain-nya boleh, tapi jangan domain induknya
+PLATFORM_ROOTS = {"pages.dev", "workers.dev", "blogspot.com", "github.io", "vercel.app", "netlify.app",
+                  "web.app", "firebaseapp.com", "weebly.com", "wixsite.com", "wordpress.com",
+                  "launchsoon.app", "glitch.me", "onrender.com", "s3.amazonaws.com"}
+
+def norm_key(dom_or_url):
+    """Kunci duplikat sesuai aturan lomba: tanpa http/https, tanpa www., huruf kecil, tanpa / di akhir."""
+    s = dom_or_url.strip().lower()
+    for p in ("https://", "http://"):
+        if s.startswith(p): s = s[len(p):]
+    s = s.split("#")[0].split("?")[0].split("/")[0].rstrip(".")
+    return s[4:] if s.startswith("www.") else s
+
+def is_negative(title):
+    t = (title or "").lower()
+    return any(k in t for k in NEGATIVE_TITLE)
+
+def is_whitelisted(dom):
+    dom = dom.lower().rstrip(".")
+    if dom.endswith(WHITE_SUFFIX + NEGATIVE_SUFFIX) or dom in PLATFORM_ROOTS: return True
+    parts = dom.split(".")
+    return any(".".join(parts[i:]) in WHITE_DOMAINS for i in range(len(parts) - 1))
+
+def _score(kw, d, t, u):
+    return 2 * sum(k in d for k in kw) + 2 * sum(k in t for k in kw) + sum(k in u for k in kw)
+
+def classify(domain, title, url, seeds=None):
+    """-> (kategori, skor)"""
+    d, t, u = domain.lower(), title.lower(), url.lower()
+    seeds = seeds or {"judol": [], "pinjol": []}
+    hint = sum(k in t or k in d for k in ID_HINT)
+    j = _score(JUDOL_KW, d, t, u) + hint + 6 * sum(k in d or k in t for k in seeds.get("judol", []))
+    p = _score(PINJOL_KW, d, t, u) + hint + 6 * sum(k in d or k in t for k in seeds.get("pinjol", []))
+    return ("judol", j) if j >= p else ("pinjol", p)
+
+def body_hits(category, text):
+    kw = JUDOL_STRICT if category == "judol" else PINJOL_STRICT
+    return sum(k in text for k in kw)

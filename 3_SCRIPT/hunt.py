@@ -1,5 +1,5 @@
 """Cari & kumpulkan link mencurigakan (JUDOL + PINJOL) dari urlscan.io (pencarian publik).
-Usage: python -I hunt.py [out_dir] [--days D] [--size N] [--pages P] [--min-score S] [--only judol|pinjol]
+Usage: python -I hunt.py --nama <nama> [out_dir] [--days D] [--size N] [--pages P] [--min-score S] [--only judol|pinjol]
 Env URLSCAN_API_KEY (opsional) untuk limit lebih besar.
 Hasil digabung (dedupe) ke out_dir/database_kandidat.csv (internal) & out_dir/kandidat_belum_diverifikasi.csv (domain,url,kategori).
 """
@@ -56,6 +56,7 @@ def save(seen, f, out):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("out", nargs="?", default="2_DATA_MENTAH")
+    ap.add_argument("--nama", required=True, help="nama anggota tim, data disimpan di 2_DATA_MENTAH/<nama>/")
     ap.add_argument("--size", type=int, default=100)
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--pages", type=int, default=1, help="halaman hasil per query (100/halaman)")
@@ -68,8 +69,15 @@ def main():
         print("!! PERINGATAN: blocklist belum lengkap (folder dns-blocklists / anti-gambling-domains belum di-clone).\n"
               "!! Domain yang sudah dikenal publik tidak bisa ditandai 'known'. Lihat README bagian Persiapan.", flush=True)
     seeds = load_seeds()
-    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
+    nama = a.nama.strip().lower().replace(" ", "_")
+    out = Path(a.out) / nama; out.mkdir(parents=True, exist_ok=True)
     f = out / "database_kandidat.csv"
+    # domain yang sudah ditemukan anggota tim lain: dilewati supaya tidak dobel
+    others = set()
+    for of in Path(a.out).glob("*/database_kandidat.csv"):
+        if of.parent.name == nama: continue
+        others |= {norm_key(r["domain"]) for r in csv.DictReader(open(of, encoding="utf-8"))}
+    print(f"[{nama}] data disimpan di {out} | {len(others)} domain milik anggota lain akan dilewati", flush=True)
     seen = {}
     if f.exists():
         for row in csv.DictReader(open(f, encoding="utf-8")):
@@ -92,7 +100,7 @@ def main():
             total += len(res)
             for r in res:
                 p = r.get("page", {}); dom = (p.get("domain") or "").lower().rstrip(".")
-                if not dom or norm_key(dom) in seen or is_whitelisted(dom): continue
+                if not dom or norm_key(dom) in seen or norm_key(dom) in others or is_whitelisted(dom): continue
                 cat, sc = classify(dom, p.get("title") or "", p.get("url") or "", seeds)
                 if sc < a.min_score: continue
                 parts = dom.split(".")

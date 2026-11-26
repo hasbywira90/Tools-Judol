@@ -57,7 +57,18 @@ def main():
     ap.add_argument("out", nargs="?", default="1_HASIL_SIAP_SUBMIT")
     ap.add_argument("--per", type=int, default=1000)
     a = ap.parse_args()
-    rows = list(csv.DictReader(open(Path(a.inp) / "database_kandidat.csv", encoding="utf-8")))
+    # gabungkan data semua anggota: 2_DATA_MENTAH/<nama>/database_kandidat.csv
+    files = sorted(Path(a.inp).glob("*/database_kandidat.csv"))
+    if not files: sys.exit(f"Tidak ada data di {a.inp}/<nama>/database_kandidat.csv. Jalankan hunt.py --nama <nama> dulu.")
+    merged = {}
+    for fp in files:
+        for r in csv.DictReader(open(fp, encoding="utf-8")):
+            r["anggota"] = fp.parent.name
+            k = norm_key(r["domain"])
+            if k not in merged or int(r["score"]) > int(merged[k]["score"]): merged[k] = r
+        print(f"  {fp.parent.name}: dimuat")
+    rows = list(merged.values())
+    print(f"gabungan {len(files)} anggota: {len(rows)} domain unik")
     rows = [r for r in rows if valid_form(f"https://{r['domain']}/") and not is_whitelisted(r["domain"])
             and not ("berlesen" in r["domain"])]
     print(f"cek {len(rows)} kandidat ...")

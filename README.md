@@ -1,6 +1,6 @@
 # Tools Deteksi Link Judol & Pinjol
 
-Mencari, memverifikasi, dan mengumpulkan link/domain judi online (judol) dan pinjaman online (pinjol) mencurigakan dari beberapa sumber publik: urlscan.io, link di dalam situs judol (snowball), log sertifikat HTTPS (crt.sh), dan mesin pencari (Brave). Hasilnya disusun rapi per 1000 link dan tanpa duplikat.
+Mencari, memverifikasi, dan mengumpulkan link/domain judi online (judol) dan pinjaman online (pinjol) mencurigakan dari beberapa sumber publik: urlscan.io, link di dalam situs judol (snowball), log sertifikat HTTPS (crt.sh), index Common Crawl, dan (opsional, berbayar) mesin pencari Brave. Hasilnya disusun rapi per 1000 link dan tanpa duplikat.
 
 Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
 
@@ -10,7 +10,7 @@ Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
 |---|---|
 | `1_HASIL_SIAP_SUBMIT/` | Hasil akhir yang sudah diverifikasi: `1_JUDOL`, `2_PINJOL`, `3_GABUNGAN` (per 1000 link) |
 | `2_DATA_MENTAH/` | Kandidat hasil pencarian sebelum disaring |
-| `3_SCRIPT/` | Program: pencari (`hunt.py`, `snowball.py`, `crt.py`, `brave.py`), `mine.py`, `finalize.py`, `rules.py`, `db.py`, `seeds.txt`, `detect_collect.py` |
+| `3_SCRIPT/` | Program: pencari (`hunt.py`, `snowball.py`, `crt.py`, `commoncrawl.py`, `brave.py`), `mine.py`, `finalize.py`, `rules.py`, `db.py`, `seeds.txt`, `detect_collect.py` |
 | `4_CEK_URL_MANUAL/` | Cek daftar URL sendiri terhadap blocklist |
 
 ## Persiapan (WAJIB, sekali saja)
@@ -65,14 +65,30 @@ dedupe, dan **semua hasilnya wajib lewat `finalize.py`**, yang membuka tiap link
 | `hunt.py` | Judul halaman yang terekam di arsip urlscan.io | Situs yang pernah di-scan orang. Banyak `*.pages.dev` | - (API key opsional) |
 | `snowball.py` | Link di dalam situs judol terverifikasi (mirror, "link alternatif", situs saudara) | Mirror satu jaringan, juga halaman judol yang disisipkan di situs lain | - |
 | `crt.py` | Log sertifikat HTTPS publik (crt.sh), dicocokkan dengan **nama domain** | Domain **baru** yang belum masuk blocklist mana pun, jadi peluang NEW besar | - |
-| `brave.py` | Mesin pencari: `site:go.id "slot gacor"` dan sejenisnya | Halaman judol yang disisipkan di situs **.go.id, .ac.id, .sch.id, .desa.id** yang diretas | `BRAVE_API_KEY` |
+| `commoncrawl.py` | Daftar semua URL `*.go.id`, `*.ac.id`, dll. di Common Crawl, disaring dengan pola judol di path (`/slot-gacor/`, `/AGEN-SBOBET-...`) | Halaman judol yang disisipkan di situs **.go.id, .ac.id, .sch.id, .desa.id** yang diretas | - (**gratis**, tanpa key) |
+| `brave.py` | Mesin pencari: `site:go.id "slot gacor"` dan sejenisnya | Sama seperti di atas, tapi lebih segar | `BRAVE_API_KEY`, **berbayar** (lihat catatan) |
 | `mine.py` | Judul, `og:site_name`, dan meta situs terverifikasi | Menambang **merek** baru (masuk `seeds.txt`) dan **usulan frasa** kata kunci | - |
 
 Catatan per sumber:
 - **crt.py** tidak menemukan subdomain `*.pages.dev`, `*.blogspot.com`, dan sejenisnya, karena platform itu
   memakai sertifikat wildcard. Sumber ini melengkapi urlscan, yang hasilnya didominasi `pages.dev`.
-- **brave.py**: daftar key di <https://api-dashboard.search.brave.com> (ada paket gratis dengan kuota bulanan), lalu
-  `$env:BRAVE_API_KEY="isi-key"`. Default-nya 6 akhiran × 12 kata kunci × 2 halaman = 144 permintaan.
+- **commoncrawl.py**: gratis, dan menjadi pengganti utama `brave.py`. `.go.id` saja sekitar 280 halaman index
+  (±20 menit). Kalau terputus, progres tersimpan di `commoncrawl_sudah.txt`, jadi tinggal jalankan ulang.
+  Data Common Crawl berasal dari rayapan beberapa minggu terakhir, jadi banyak halaman sudah dibersihkan.
+  Semua hasilnya tetap dicek ulang oleh `finalize.py`. Satu situs yang diretas bisa berisi ratusan halaman judol,
+  sehingga dibatasi `--maks-per-host 50`. Tiap path memang dihitung terpisah oleh panitia, tapi ratusan entri dari
+  satu situs berisiko dianggap spam. Tanyakan ke panitia kalau ragu.
+- **brave.py**: **tidak gratis lagi** sejak Feb 2026. Kreditnya $5/bulan (sekitar 1.000 kueri), wajib kartu kredit
+  dan atribusi. Opsional saja: semua script lain tetap jalan tanpanya. Kalau mau dipakai: daftar di
+  <https://api-dashboard.search.brave.com>, lalu `$env:BRAVE_API_KEY="isi-key"`. Default-nya 144 permintaan.
+- **urlscan (`hunt.py`)**: pencarian masih bisa tanpa key (kuota per IP terbatas). Kalau muncul error 401/403,
+  buat akun gratis di urlscan.io lalu `$env:URLSCAN_API_KEY="isi-key"`.
+- **Cloaking**: situs yang diretas sering menampilkan judol **hanya ke Googlebot**, sementara pengunjung biasa melihat
+  halaman normal. `finalize.py` mengecek ulang halaman ber-path yang tampak bersih dengan identitas Googlebot.
+  Yang terbukti cloaking dipisah ke `cadangan_cloaking.txt` beserta usulan catatan, dan **tidak** masuk urutan
+  submit, karena panitia membuka link dengan browser biasa dan kemungkinan besar melihat halaman normal.
+- Link yang dikirim mempertahankan bentuk aslinya (`www.`, `http`/`https`, dan path). Hanya query dan fragmen
+  yang dibuang. Kunci duplikatnya tetap sama, tapi situs yang hanya jalan di `www.` bisa dibuka panitia.
 - **Domain terlindungi** (`.go.id`, `.ac.id`, `.sch.id`, `.mil.id`, `.or.id`, `.desa.id`, `.ponpes.id`):
   domainnya sendiri tidak pernah dikirim, hanya **URL halaman ber-path**. Kuncinya per URL, jadi beberapa halaman
   di satu situs yang diretas dihitung terpisah. Verifikasinya lebih ketat: situs harus hidup, isi halaman
@@ -91,7 +107,8 @@ Anggota menjalankan putaran ini di komputernya sendiri. `finalize.py` diarahkan 
 ```
 python -I -u 3_SCRIPT/hunt.py     2_DATA_MENTAH/<nama>
 python -I -u 3_SCRIPT/crt.py      2_DATA_MENTAH/<nama>
-python -I -u 3_SCRIPT/brave.py    2_DATA_MENTAH/<nama>     # kalau punya BRAVE_API_KEY
+python -I -u 3_SCRIPT/commoncrawl.py 2_DATA_MENTAH/<nama>  # .go.id/.ac.id dll. yang diretas (gratis)
+python -I -u 3_SCRIPT/brave.py    2_DATA_MENTAH/<nama>     # opsional, berbayar
 python -I    3_SCRIPT/finalize.py 2_DATA_MENTAH 3_SCRIPT/out
 python -I -u 3_SCRIPT/snowball.py 2_DATA_MENTAH/<nama> --from 3_SCRIPT/out/detail_verifikasi.csv
 python -I    3_SCRIPT/mine.py --from 3_SCRIPT/out/detail_verifikasi.csv --apply 20

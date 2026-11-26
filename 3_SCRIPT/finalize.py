@@ -16,8 +16,9 @@ from pathlib import Path
 from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(Path(__file__).parent))
-from rules import body_hits, is_whitelisted, is_negative, is_protected, norm_key, host_key, submit_url, has_path
-from db import load_db, row_key, fetch as http_fetch, page_meta, meta_text, utf8_console
+from rules import (body_hits, is_whitelisted, is_negative, is_protected, norm_key, host_key, submit_url, has_path,
+                   link_of, toggle_www)
+from db import load_db, row_key, fetch as http_fetch, page_meta, utf8_console, UA_GOOGLEBOT
 
 CATS = ("judol", "pinjol")
 # pinjol lebih rawan salah (berita/situs resmi), jadi syaratnya lebih ketat
@@ -25,10 +26,14 @@ MIN_BODY = {"judol": 2, "pinjol": 3}
 MIN_TITLE = {"judol": 2, "pinjol": 2}
 MIN_SCORE_B = {"judol": 6, "pinjol": 8}
 # halaman di domain terlindungi (.go.id dll.): situs aslinya bisa memuat ARTIKEL tentang judi,
-# jadi wajib hidup, isi halaman kuat, DAN judul halamannya sendiri berbau judol. Tidak ada tier B.
-MIN_BODY_PROTECTED, MIN_TITLE_PROTECTED = 4, 2
+# jadi wajib hidup, isi halaman kuat, DAN judul halamannya sendiri berbau judol (dan bukan judul
+# anti-judi, lihat rules.NEGATIVE_TITLE). Tidak ada tier B.
+MIN_BODY_PROTECTED, MIN_TITLE_PROTECTED = 4, 1
 BATCH = 20  # maks link per kiriman di form IMPHNEN
-TIERS = ("A_verified", "B_title_live", "B_title_dead", "C_weak")
+# B_cloaking: judol hanya tampil ke Googlebot. Panitia membuka dengan browser biasa -> rawan Ditolak,
+# jadi tidak masuk URUTAN_SUBMIT; dipisah ke cadangan_cloaking.txt beserta usulan catatan.
+TIERS = ("A_verified", "B_title_live", "B_title_dead", "B_cloaking", "C_weak")
+CLOAK_NOTE = "Konten judol tampil saat dibuka sebagai Googlebot (cloaking). Cek: curl -A Googlebot <link>"
 META_FIELDS = ("page_title", "og_title", "og_site", "meta_desc")
 
 def valid_form(u):
@@ -63,23 +68,34 @@ def check(row):
     Domain terlindungi (.go.id dll.): HANYA URL ber-path yang dicek, halaman utama tidak pernah dikirim."""
     cat = row["category"]
     prot = is_protected(row["domain"])
-    targets = [] if prot else [submit_url(row["domain"])]
-    if has_path(row.get("url")) and host_key(row["url"]) == row["domain"]:
-        targets.append(submit_url(row["url"]))
+    orig = row.get("url") or ""
+    if orig and host_key(orig) != row["domain"]: orig = ""
+    targets = [] if prot else [link_of(orig or row["domain"], keep_path=False)]
+    if has_path(orig): targets.append(link_of(orig))
     need = MIN_BODY_PROTECTED if prot else MIN_BODY[cat]
     tried = []
     for t in targets:
         if not valid_form(t): continue
         raw, ok, _ = http_fetch(t)
-        body = raw.lower()
-        tried.append((t, ok, body_hits(cat, body), page_meta(raw)))
+        if not ok and not raw:  # gagal tersambung: coba dengan/tanpa www.
+            t2 = toggle_www(t)
+            raw2, ok2, _ = http_fetch(t2)
+            if ok2 or raw2: t, raw, ok = t2, raw2, ok2
+        tried.append((t, ok, body_hits(cat, raw.lower()), page_meta(raw)))
         if ok and tried[-1][2] >= need: break  # bukti cukup: pakai link ini
     else:
         tried = tried[:1]  # tidak ada yang cukup: pakai target pertama
     t, ok, bh, meta = tried[-1] if tried else ((targets or [submit_url(row["domain"])])[0], False, 0, {})
     r = {**row, **{k: meta.get(k, "") for k in META_FIELDS}, "protected": prot,
          "submit": t, "key": norm_key(t), "live": ok, "body_hits": bh}
-    return {**r, "tier": tier_of(cat, r, ok, bh)}
+    r["tier"] = tier_of(cat, r, ok, bh)
+    # halaman ber-path yang tampak bersih: cek cloaking (judol hanya untuk Googlebot)
+    if r["tier"] in ("C_weak", "B_title_dead") and "/" in r["key"] and valid_form(t):
+        raw, gok, _ = http_fetch(t, ua=UA_GOOGLEBOT)
+        g = {**r, **page_meta(raw)}
+        if gok and not is_negative(g.get("page_title")) and tier_of(cat, g, True, body_hits(cat, raw.lower())) == "A_verified":
+            r.update(tier="B_cloaking", cloak_title=g.get("page_title", "")[:150])
+    return r
 
 def from_old(row, old):
     """Pakai hasil cek lama (tanpa internet)."""
@@ -87,8 +103,9 @@ def from_old(row, old):
     bh = int(old.get("body_hits") or 0)
     t = old.get("submit") or submit_url(row["domain"])
     r = {**row, **{k: old.get(k, "") for k in META_FIELDS}, "protected": is_protected(row["domain"]),
-         "submit": t, "key": norm_key(t), "live": ok, "body_hits": bh}
-    return {**r, "tier": tier_of(row["category"], r, ok, bh)}
+         "submit": t, "key": norm_key(t), "live": ok, "body_hits": bh, "cloak_title": old.get("cloak_title", "")}
+    tier = "B_cloaking" if old.get("tier") == "B_cloaking" else tier_of(row["category"], r, ok, bh)
+    return {**r, "tier": tier}
 
 def old_key(r):
     """Kunci baris detail_verifikasi.csv lama, disamakan dengan db.row_key."""
@@ -158,7 +175,8 @@ def main():
     # bersihkan output lama yang dibuat script ini
     for d in ["batch_20", "judol", "pinjol", "semua", "1_JUDOL", "2_PINJOL", "3_GABUNGAN", "4_PER_ANGGOTA"]:
         if (out / d).is_dir(): shutil.rmtree(out / d)
-    for f in ["LINK_SUBMIT.txt", "links.csv", "report.csv", "_detail.csv", "URUTAN_SUBMIT.txt", "cadangan_situs_mati.txt"]:
+    for f in ["LINK_SUBMIT.txt", "links.csv", "report.csv", "_detail.csv", "URUTAN_SUBMIT.txt", "cadangan_situs_mati.txt",
+              "cadangan_cloaking.txt"]:
         if (out / f).exists():
             try: (out / f).unlink()
             except PermissionError: print(f"  (lewati {f}: sedang dibuka program lain, hapus manual nanti)")
@@ -166,18 +184,18 @@ def main():
     rank = {t: i for i, t in enumerate(TIERS)}
     res.sort(key=lambda r: (r["status"] != "NEW", rank[r["tier"]], -int(r["score"])))
     fields = ["domain", "submit", "key", "category", "status", "tier", "live", "body_hits", "score", "source",
-              "title", *META_FIELDS, "url", "seen", "query"]
+              "title", *META_FIELDS, "cloak_title", "url", "seen", "query"]
     with open(out / "detail_verifikasi.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(res)
 
     # hapus duplikat (kunci aturan lomba); urutan sudah prioritas terbaik dulu
     ok_tiers = {"A_verified", "B_title_live"} | ({"B_title_dead"} if a.ikut_mati else set())
-    good, dead, keys, dup = [], [], set(), 0
+    good, dead, cloaked, keys, dup = [], [], [], set(), 0
     for r in res:
         if r["tier"] == "C_weak": continue
         if r["key"] in keys: dup += 1; continue
         keys.add(r["key"])
-        (good if r["tier"] in ok_tiers else dead).append(r)
+        (good if r["tier"] in ok_tiers else cloaked if r["tier"] == "B_cloaking" else dead).append(r)
     print(f"duplikat dibuang: {dup}")
 
     # urutan submit judol: NEW A -> NEW B hidup -> known A -> known B hidup (-> B mati jika --ikut-mati)
@@ -187,6 +205,12 @@ def main():
     (out / "URUTAN_SUBMIT.txt").write_text("".join(r["submit"] + "\n" for r in judol), encoding="utf-8")
     if dead:
         (out / "cadangan_situs_mati.txt").write_text("".join(r["submit"] + "\n" for r in dead), encoding="utf-8")
+    if cloaked:
+        (out / "cadangan_cloaking.txt").write_text(
+            "# Judol hanya tampil ke Googlebot; browser biasa melihat halaman normal -> rawan Ditolak.\n"
+            "# Kalau mau dicoba: kirim SATU-SATU (bukan mode banyak) dan isi catatan di bawahnya (maks 140 karakter).\n\n"
+            + "".join(f"{r['submit']}\n  catatan: {CLOAK_NOTE}\n  judul untuk Googlebot: {r.get('cloak_title', '')}\n\n"
+                      for r in cloaked), encoding="utf-8")
 
     for folder, cat, items in (("1_JUDOL", "judol", judol), ("2_PINJOL", "pinjol", pinjol)):
         for st in ("NEW", "known"):
@@ -241,6 +265,7 @@ def main():
                "URUTAN_SUBMIT.txt   : judol urut prioritas -> NEW terverifikasi, NEW judul kuat, known terverifikasi, known judul kuat",
                "                      'known' = sudah ada di blocklist publik -> besar kemungkinan diklaim tim lain (Duplikat)"]
     if dead: summary.append(f"cadangan_situs_mati : {len(dead)} link judul kuat tapi situs mati saat dicek (tidak disubmit)")
+    if cloaked: summary.append(f"cadangan_cloaking   : {len(cloaked)} link judol hanya tampil ke Googlebot (tidak disubmit otomatis)")
     if names:
         summary.append("4_PER_ANGGOTA       : " + ", ".join(f"{n} {len(bs)} kiriman/{sum(map(len, bs))} link" for n, bs in per_member.items()))
     summary += ["", f"Kandidat lemah yang dibuang: {tcnt(res, 'C_weak')}",

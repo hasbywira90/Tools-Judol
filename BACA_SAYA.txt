@@ -15,6 +15,7 @@ ISI FOLDER
     4_PER_ANGGOTA/      (jika pakai --anggota) <nama>/kiriman_001.txt ... maks 20 link per file
                         = 1 kali kirim di form. Tiap link hanya ada di satu file.
     cadangan_situs_mati.txt  judul kuat tapi situs mati saat dicek (tidak disubmit)
+    cadangan_cloaking.txt    judol hanya tampil ke Googlebot (tidak disubmit otomatis; ada usulan catatan)
     RINGKASAN.txt       jumlah link per kategori + status cek duplikat
     detail_verifikasi.csv  detail teknis (judul, skor, status hidup) - tidak perlu dibuka
 
@@ -28,8 +29,9 @@ ISI FOLDER
     hunt.py             cari kandidat dari judul halaman di arsip urlscan.io
     snowball.py         ikuti link dari situs judol terverifikasi (mirror, link alternatif)
     crt.py              cari domain BARU dari log sertifikat HTTPS (crt.sh)
-    brave.py            cari halaman judol di situs .go.id/.ac.id/.sch.id/.desa.id yang diretas
-                        (perlu $env:BRAVE_API_KEY)
+    commoncrawl.py      cari halaman judol di situs .go.id/.ac.id/.sch.id/.desa.id yang diretas
+                        (GRATIS, lewat index Common Crawl)
+    brave.py            sama, lewat mesin pencari Brave (OPSIONAL, BERBAYAR, perlu $env:BRAVE_API_KEY)
     mine.py             tambang merek & frasa dari situs terverifikasi
                         -> usulan_merek.txt, usulan_kata_kunci.txt (TINJAU, lalu salin ke seeds.txt)
     finalize.py         cek situs, buang duplikat, susun 1_HASIL_SIAP_SUBMIT
@@ -53,7 +55,8 @@ CARA PAKAI (jalankan dari folder ini, di PowerShell)
 2) Cari kandidat baru ke folder SENDIRI:
      python -I -u 3_SCRIPT/hunt.py 2_DATA_MENTAH/<nama>      (urlscan, maks 100 pencarian/jam tanpa key)
      python -I -u 3_SCRIPT/crt.py  2_DATA_MENTAH/<nama>      (domain baru dari sertifikat)
-     python -I -u 3_SCRIPT/brave.py 2_DATA_MENTAH/<nama>     (situs .go.id dll. yang diretas, perlu key)
+     python -I -u 3_SCRIPT/commoncrawl.py 2_DATA_MENTAH/<nama>  (situs .go.id dll. yang diretas, gratis)
+     python -I -u 3_SCRIPT/brave.py 2_DATA_MENTAH/<nama>     (opsional, berbayar)
    Putaran tambahan (lihat README "Alur berulang"):
      python -I 3_SCRIPT/finalize.py 2_DATA_MENTAH 3_SCRIPT/out
      python -I -u 3_SCRIPT/snowball.py 2_DATA_MENTAH/<nama> --from 3_SCRIPT/out/detail_verifikasi.csv

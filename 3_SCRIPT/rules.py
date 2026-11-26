@@ -68,6 +68,9 @@ WHITE_DOMAINS = {
 NEGATIVE_TITLE = ["lapor pinjol", "laporkan", "lapor judi", "stop judi", "anti judi", "anti judol",
                   "bahaya", "waspada", "dampak judi", "kecanduan", "cara berhenti", "jerat", "korban",
                   "ditangkap", "polisi", "polda", "polres", "bareskrim", "kominfo", "komdigi",
+                  "jauhi", "cegah", "pencegahan", "perangi", "perang melawan", "melawan judi", "sosialisasi",
+                  "penyuluhan", "imbauan", "himbauan", "pemberantasan", "razia", "tindak tegas", "ancaman",
+                  "menjerat", "rehabilitasi", "sanksi", "hukuman", "pidana", "tersangka", "diblokir",
                   "berantas", "satgas", "edukasi", "berlesen", "malaysia", "singapore", "philippines"]
 NEGATIVE_SUFFIX = (".my", ".sg", ".ph", ".com.my", ".com.sg")
 # potongan nama domain yang menandakan target luar Indonesia
@@ -122,9 +125,27 @@ def host_key(dom_or_url):
     return norm_key(dom_or_url).split("/")[0]
 
 def submit_url(url_or_dom):
-    """Bentuk link yang dikirim: https://<kunci>/ untuk domain polos, URL lengkap tanpa query/fragmen jika ada path."""
+    """Bentuk kunci sebagai link: https://<kunci>/ (tanpa www.). Dipakai bila URL asli tidak diketahui."""
     k = norm_key(url_or_dom)
     return f"https://{k}/" if "/" not in k else f"https://{k}"
+
+def link_of(url_or_dom, keep_path=True):
+    """Link yang benar-benar DIKIRIM & dicek: bentuk asli dipertahankan (www., http/https, path apa adanya),
+    hanya query & fragmen dibuang. Kunci duplikatnya tetap norm_key(link) (www./skema/slash akhir diabaikan panitia),
+    tapi situs yang hanya jalan di www. tetap bisa dibuka panitia."""
+    from urllib.parse import urlsplit
+    s = url_or_dom.strip()
+    if "://" not in s: s = "https://" + s
+    p = urlsplit(s)
+    scheme = p.scheme.lower() if p.scheme.lower() in ("http", "https") else "https"
+    host = (p.hostname or "").rstrip(".")
+    path = (p.path or "/") if keep_path else "/"
+    return f"{scheme}://{host}{path}"
+
+def toggle_www(link):
+    """https://www.a.com/x <-> https://a.com/x"""
+    scheme, _, rest = link.partition("://")
+    return f"{scheme}://{rest[4:]}" if rest.startswith("www.") else f"{scheme}://www.{rest}"
 
 def has_path(url):
     return "/" in norm_key(url or "")

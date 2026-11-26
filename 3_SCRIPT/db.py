@@ -89,12 +89,15 @@ def load_blocklist():
     return idx, True
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+# situs yang diretas sering memakai CLOAKING: konten judol hanya tampil ke Googlebot, pengunjung biasa melihat halaman normal
+UA_GOOGLEBOT = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
 
-def fetch(url, limit=300000, timeout=15):
-    """-> (html huruf kecil, hidup?, url akhir setelah redirect)"""
+def fetch(url, limit=300000, timeout=30, ua=UA):
+    # 30 dtk: banyak situs .go.id butuh ~20 dtk untuk merespons; situs mati biasanya gagal cepat di DNS
+    """-> (html, hidup?, url akhir setelah redirect)"""
     from urllib.request import Request, urlopen
     try:
-        with urlopen(Request(url, headers={"User-Agent": UA}), timeout=timeout) as r:
+        with urlopen(Request(url, headers={"User-Agent": ua}), timeout=timeout) as r:
             return r.read(limit).decode("utf-8", "ignore"), r.status < 400, r.geturl()
     except Exception:
         return "", False, url

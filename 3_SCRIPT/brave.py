@@ -3,7 +3,9 @@ lewat mesin pencari, mis. kueri `site:go.id "slot gacor"`.
 Situs pemerintah/kampus yang diretas sering diisi ratusan halaman judol untuk SEO. Domainnya sendiri
 bukan target; yang dikumpulkan URL halaman judolnya (kunci per URL, path ikut dihitung).
 
-Perlu API key Brave Search (ada paket gratis): https://api-dashboard.search.brave.com
+OPSIONAL & BERBAYAR: sejak Feb 2026 Brave tidak punya paket gratis lagi (kredit $5/bulan +- 1.000 kueri,
+wajib kartu kredit & atribusi). Pengganti gratis: commoncrawl.py.
+    https://api-dashboard.search.brave.com
     $env:BRAVE_API_KEY="isi-key"     # PowerShell
 
 Usage: python -I brave.py [out_dir] [--sites go.id,ac.id] [--kw "slot gacor,situs toto"] [--pages 2]

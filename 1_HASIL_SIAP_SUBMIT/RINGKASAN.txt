@@ -1,9 +1,15 @@
-Hasil deteksi link mencurigakan - 26 Nov 2026 15:13
+Hasil deteksi link mencurigakan - 26 Nov 2026 16:39  (sebagian pakai cek lama)
 
-1_JUDOL     :   2196 domain  (3 file per 1000)
-2_PINJOL    :     19 domain  (1 file per 1000)
-3_GABUNGAN  :   2215 domain
+1_JUDOL     :   1911 link  (NEW 656, known 1255)
+              A_verified 1847, B_title_live 64
+              link ber-path (bukan halaman utama): 0
+2_PINJOL    :     19 link  (TINJAU MANUAL sebelum submit, tidak masuk URUTAN_SUBMIT)
+3_GABUNGAN  :   1930 link
+
+URUTAN_SUBMIT.txt   : judol urut prioritas -> NEW terverifikasi, NEW judul kuat, known terverifikasi, known judul kuat
+                      'known' = sudah ada di blocklist publik -> besar kemungkinan diklaim tim lain (Duplikat)
+cadangan_situs_mati : 285 link judul kuat tapi situs mati saat dicek (tidak disubmit)
 
 Kandidat lemah yang dibuang: 577
-Format nama: <kategori>_url_<nomor awal>-<nomor akhir>.txt (link) / _domain_ (domain saja)
-Cek duplikat: LULUS (0 duplikat, normalisasi sesuai aturan lomba)
+Format nama: <kategori>_<NEW|known>_url_<awal>-<akhir>.txt (link) / _domain_ (domain saja)
+Cek duplikat: LULUS (0 duplikat, kunci sesuai aturan lomba: path tetap dihitung)

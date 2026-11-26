@@ -2,6 +2,10 @@
 Usage: python -I hunt.py [out_dir] [--days D] [--size N] [--pages P] [--min-score S] [--only judol|pinjol]
 Env URLSCAN_API_KEY (opsional) untuk limit lebih besar.
 Hasil digabung (dedupe) ke out_dir/database_kandidat.csv (internal) & out_dir/kandidat_belum_diverifikasi.csv (domain,url,kategori).
+
+Kerja tim: tiap anggota pakai folder sendiri, mis. `hunt.py 2_DATA_MENTAH/budi`.
+Domain yang sudah ada di database anggota lain (semua database_kandidat.csv di bawah --shared)
+dilewati, jadi tidak dicari dua kali.
 """
 import sys, os, csv, json, time, argparse
 from pathlib import Path
@@ -10,7 +14,11 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 sys.path.insert(0, str(Path(__file__).parent))
 from detect_collect import load  # blocklist lokal (judol)
-from rules import JUDOL_Q, PINJOL_Q, classify, is_whitelisted, norm_key
+from rules import JUDOL_Q, PINJOL_Q, classify, is_whitelisted, host_key
+
+def is_known(dom, idx):
+    parts = dom.split(".")
+    return any(".".join(parts[i:]) in idx for i in range(len(parts) - 1))
 
 def load_seeds():
     f = Path(__file__).parent / "seeds.txt"
@@ -61,10 +69,13 @@ def main():
     ap.add_argument("--pages", type=int, default=1, help="halaman hasil per query (100/halaman)")
     ap.add_argument("--min-score", type=int, default=4)
     ap.add_argument("--only", choices=["judol", "pinjol"])
+    ap.add_argument("--shared", default="2_DATA_MENTAH",
+                    help="folder induk data tim; database anggota lain di bawahnya ikut dipakai untuk dedupe")
     a = ap.parse_args()
     key = os.environ.get("URLSCAN_API_KEY")
     idx = load()
-    if len(idx) < 100000:
+    full_idx = len(idx) >= 100000
+    if not full_idx:
         print("!! PERINGATAN: blocklist belum lengkap (folder dns-blocklists / anti-gambling-domains belum di-clone).\n"
               "!! Domain yang sudah dikenal publik tidak bisa ditandai 'known'. Lihat README bagian Persiapan.", flush=True)
     seeds = load_seeds()
@@ -72,9 +83,27 @@ def main():
     f = out / "database_kandidat.csv"
     seen = {}
     if f.exists():
-        for row in csv.DictReader(open(f, encoding="utf-8")):
-            row.setdefault("category", "judol"); row["category"] = row["category"] or "judol"
-            seen[norm_key(row["domain"])] = row
+        with open(f, encoding="utf-8") as fh:
+            for row in csv.DictReader(fh):
+                row["category"] = row.get("category") or "judol"
+                row["domain"] = host_key(row["domain"])
+                seen[row["domain"]] = row
+    # status known/NEW diperbarui tiap run, karena blocklist publik terus bertambah
+    if full_idx:
+        moved = 0
+        for row in seen.values():
+            if row["category"] == "judol" and row.get("status") == "NEW" and is_known(row["domain"], idx):
+                row["status"] = "known"; moved += 1
+        if moved: print(f"{moved} kandidat NEW kini sudah ada di blocklist publik -> known", flush=True)
+    # domain yang sudah ditemukan anggota lain: dilewati, tidak disimpan di database sendiri
+    others = set()
+    shared = Path(a.shared)
+    if shared.is_dir():
+        for g in shared.rglob("database_kandidat.csv"):
+            if g.resolve() == f.resolve(): continue
+            with open(g, encoding="utf-8") as fh:
+                others |= {host_key(r["domain"]) for r in csv.DictReader(fh) if r.get("domain")}
+    if others: print(f"{len(others)} domain dari database anggota lain ikut dipakai untuk dedupe", flush=True)
 
     jobs = []
     if a.only != "pinjol":
@@ -92,12 +121,13 @@ def main():
             total += len(res)
             for r in res:
                 p = r.get("page", {}); dom = (p.get("domain") or "").lower().rstrip(".")
-                if not dom or norm_key(dom) in seen or is_whitelisted(dom): continue
+                if not dom: continue
+                k = host_key(dom)
+                if k in seen or k in others or is_whitelisted(dom): continue
                 cat, sc = classify(dom, p.get("title") or "", p.get("url") or "", seeds)
                 if sc < a.min_score: continue
-                parts = dom.split(".")
-                known = cat == "judol" and any(".".join(parts[i:]) in idx for i in range(len(parts) - 1))
-                seen[norm_key(dom)] = dict(domain=norm_key(dom), url=p.get("url", ""), category=cat, title=(p.get("title") or "")[:150],
+                known = cat == "judol" and is_known(dom, idx)
+                seen[k] = dict(domain=k, url=p.get("url", ""), category=cat, title=(p.get("title") or "")[:150],
                                  score=sc, status="known" if known else "NEW",
                                  seen=r.get("task", {}).get("time", ""), query=q)
                 n += 1; added[cat] += 1

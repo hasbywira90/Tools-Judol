@@ -4,24 +4,30 @@ TOOLS DETEKSI LINK JUDOL & PINJOL
 ISI FOLDER
 ----------
 1_HASIL_SIAP_SUBMIT/   -> HASIL AKHIR. Ini yang dipakai untuk lomba.
-    1_JUDOL/            judol_url_0001-1000.txt, ...   (link, 1 per baris)
-                        judol_domain_0001-1000.txt, ... (domain saja)
-                        judol_semua.csv                 (domain, url)
+    URUTAN_SUBMIT.txt   SEMUA link judol, urut prioritas submit (NEW dulu, lalu known)
+    1_JUDOL/            judol_NEW_url_0001-....txt      (link NEW, 1 per baris) -> SUBMIT DULUAN
+                        judol_known_url_0001-1000.txt   (link yang sudah ada di blocklist publik,
+                                                         kemungkinan besar sudah diklaim tim lain)
+                        *_domain_*.txt                  (domain saja)
+                        judol_semua.csv                 (domain, url, status, tier)
     2_PINJOL/           sama seperti di atas, khusus pinjol (TINJAU MANUAL dulu)
     3_GABUNGAN/         judol + pinjol jadi satu (csv ada kolom kategori)
-    RINGKASAN.txt       jumlah domain per kategori + status cek duplikat
+    4_PER_ANGGOTA/      (jika pakai --anggota) <nama>/kiriman_001.txt ... maks 20 link per file
+                        = 1 kali kirim di form. Tiap link hanya ada di satu file.
+    cadangan_situs_mati.txt  judul kuat tapi situs mati saat dicek (tidak disubmit)
+    RINGKASAN.txt       jumlah link per kategori + status cek duplikat
     detail_verifikasi.csv  detail teknis (judul, skor, status hidup) - tidak perlu dibuka
 
-2_DATA_MENTAH/         -> Hasil pencarian SEBELUM disaring. JANGAN DIHAPUS
-                          (data baru digabung ke sini setiap pencarian).
-    kandidat_belum_diverifikasi.csv   semua kandidat (domain, url, kategori)
+2_DATA_MENTAH/         -> Hasil pencarian SEBELUM disaring. JANGAN DIHAPUS.
+    <nama>/             folder tiap anggota (hasil hunt.py 2_DATA_MENTAH/<nama>)
     database_kandidat.csv             database lengkap untuk script
+    kandidat_belum_diverifikasi.csv   semua kandidat (domain, url, kategori)
     log_pencarian.txt                 log proses pencarian terakhir
 
 3_SCRIPT/              -> Program.
     hunt.py             cari kandidat baru di urlscan.io
     finalize.py         cek situs, buang duplikat, susun 1_HASIL_SIAP_SUBMIT
-    rules.py            kata kunci judol/pinjol & daftar situs resmi yang dikecualikan
+    rules.py            kata kunci, normalisasi link (aturan duplikat lomba), whitelist
     seeds.txt           TAMBAH nama/merek mencurigakan di sini ([judol] / [pinjol])
     detect_collect.py   cek daftar URL milik sendiri (dipakai folder 4)
 
@@ -30,16 +36,26 @@ ISI FOLDER
     hasil_cek/          hasilnya
 
 anti-gambling-domains/, dns-blocklists/, identifying-.../
-                       -> Sumber data blocklist (jangan dihapus, dipakai script).
+                       -> Sumber data blocklist (git clone, lihat README). Dipakai script.
 
 CARA PAKAI (jalankan dari folder ini, di PowerShell)
 ---------------------------------------------------
-1) Cari kandidat baru   (maks 100 pencarian/jam tanpa API key, +- 10 menit):
-     python -I -u 3_SCRIPT/hunt.py
-2) Verifikasi & susun hasil akhir (+- 5 menit):
-     python -I 3_SCRIPT/finalize.py
-3) Cek URL sendiri:
+1) Ambil data terbaru tim:
+     git pull
+2) Cari kandidat baru ke folder SENDIRI (maks 100 pencarian/jam tanpa API key, +- 10 menit):
+     python -I -u 3_SCRIPT/hunt.py 2_DATA_MENTAH/<nama>
+   lalu push folder 2_DATA_MENTAH/<nama> saja.
+3) SATU ORANG SAJA: verifikasi & susun hasil akhir + bagi per anggota (+- 5 menit):
+     python -I 3_SCRIPT/finalize.py --anggota hammad,budi,sari,andi
+4) Cek URL sendiri:
      python -I 3_SCRIPT/detect_collect.py 4_CEK_URL_MANUAL/daftar_url.txt 4_CEK_URL_MANUAL/hasil_cek
+
+PENTING SAAT SUBMIT (buka Sab 5 Des 00.00 WIB, tutup Kam 10 Des 00.00 WIB)
+---------------------------------------------------------------------------
+- Jalankan ulang langkah 2 & 3 tepat sebelum submit (situs judol cepat mati/pindah).
+- Submit sesuai URUTAN: file NEW dulu. Yang klaim pertama yang dapat poin.
+- Maks 20 link per kiriman, jeda 3 detik. Pakai file 4_PER_ANGGOTA/<nama>/kiriman_XXX.txt milikmu saja.
+- Pinjol: tinjau manual dulu, jangan langsung submit.
 
 Opsional, API key urlscan.io (gratis) agar kuota lebih besar:
      $env:URLSCAN_API_KEY="isi-key"

@@ -58,22 +58,51 @@ WHITE_DOMAINS = {
     "reksafinance.co.id", "moladinfinance.com", "lenteradana.co.id", "wom.co.id", "mandirifinance.co.id",
     "mtf.co.id", "acc.co.id", "clipan.co.id", "oto.co.id", "mncfinance.com", "megafinance.co.id",
 }
-# judul yang menandakan situs ANTI judol/pinjol, edukasi, atau luar Indonesia -> bukan target
-NEGATIVE_TITLE = ["lapor pinjol", "laporkan", "lapor judi", "stop judi", "bahaya judi", "anti judi",
+# judul yang menandakan situs ANTI judol/pinjol, berita, edukasi, atau luar Indonesia -> bukan target
+# (jangan masukkan "blokir": situs judol sering pakai frasa "link anti blokir")
+NEGATIVE_TITLE = ["lapor pinjol", "laporkan", "lapor judi", "stop judi", "anti judi", "anti judol",
+                  "bahaya", "waspada", "dampak judi", "kecanduan", "cara berhenti", "jerat", "korban",
+                  "ditangkap", "polisi", "polda", "polres", "bareskrim", "kominfo", "komdigi",
                   "berantas", "satgas", "edukasi", "berlesen", "malaysia", "singapore", "philippines"]
 NEGATIVE_SUFFIX = (".my", ".sg", ".ph", ".com.my", ".com.sg")
+# potongan nama domain yang menandakan target luar Indonesia
+NEGATIVE_DOMAIN_PART = ("berlesen",)
 # platform hosting: blokir subdomain-nya boleh, tapi jangan domain induknya
 PLATFORM_ROOTS = {"pages.dev", "workers.dev", "blogspot.com", "github.io", "vercel.app", "netlify.app",
                   "web.app", "firebaseapp.com", "weebly.com", "wixsite.com", "wordpress.com",
                   "launchsoon.app", "glitch.me", "onrender.com", "s3.amazonaws.com"}
 
 def norm_key(dom_or_url):
-    """Kunci duplikat sesuai aturan lomba: tanpa http/https, tanpa www., huruf kecil, tanpa / di akhir."""
-    s = dom_or_url.strip().lower()
+    """Kunci duplikat sesuai aturan lomba IMPHNEN (bagian Duplikat).
+    Dibuang: http/https, www., huruf besar di nama domain, query (?), fragmen (#), / di akhir.
+    Path TETAP dihitung dan peka huruf besar-kecil.
+      https://www.TokoBudi.id/          -> tokobudi.id
+      http://TOKOBUDI.id/?utm=ig#promo  -> tokobudi.id
+      tokobudi.id/produk                -> tokobudi.id/produk
+      tokobudi.id/Produk/               -> tokobudi.id/Produk
+    """
+    s = dom_or_url.strip()
+    low = s.lower()
     for p in ("https://", "http://"):
-        if s.startswith(p): s = s[len(p):]
-    s = s.split("#")[0].split("?")[0].split("/")[0].rstrip(".")
-    return s[4:] if s.startswith("www.") else s
+        if low.startswith(p): s = s[len(p):]; break
+    s = s.split("#")[0].split("?")[0]
+    host, _, path = s.partition("/")
+    host = host.lower().rstrip(".")
+    if host.startswith("www."): host = host[4:]
+    path = path.rstrip("/")
+    return f"{host}/{path}" if path else host
+
+def host_key(dom_or_url):
+    """Nama domain saja (tanpa path), dipakai untuk dedupe kandidat per domain."""
+    return norm_key(dom_or_url).split("/")[0]
+
+def submit_url(url_or_dom):
+    """Bentuk link yang dikirim: https://<kunci>/ untuk domain polos, URL lengkap tanpa query/fragmen jika ada path."""
+    k = norm_key(url_or_dom)
+    return f"https://{k}/" if "/" not in k else f"https://{k}"
+
+def has_path(url):
+    return "/" in norm_key(url or "")
 
 def is_negative(title):
     t = (title or "").lower()
@@ -82,6 +111,7 @@ def is_negative(title):
 def is_whitelisted(dom):
     dom = dom.lower().rstrip(".")
     if dom.endswith(WHITE_SUFFIX + NEGATIVE_SUFFIX) or dom in PLATFORM_ROOTS: return True
+    if any(x in dom for x in NEGATIVE_DOMAIN_PART): return True
     parts = dom.split(".")
     return any(".".join(parts[i:]) in WHITE_DOMAINS for i in range(len(parts) - 1))
 

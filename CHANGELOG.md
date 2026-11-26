@@ -14,8 +14,12 @@ Fokus: lebih banyak entri **Valid** dan lebih sedikit **Duplikat** sesuai aturan
   tanpa `www.`, sehingga situs yang hanya jalan di `www.` tidak bisa dibuka panitia.
 - **NEW dan known dipisah.** `known` = sudah ada di blocklist publik, jadi besar kemungkinan diklaim tim lain.
   File baru `URUTAN_SUBMIT.txt` mengurutkan link: NEW dulu, lalu known.
-- **Pembagian submit per anggota** (`finalize.py --anggota a,b,c`): `4_PER_ANGGOTA/<nama>/kiriman_001.txt`,
-  maksimal 20 link per file (batas form), dibagi bergiliran, tanpa link dobel.
+- **Pembagian submit per anggota** (`finalize.py --anggota hasby,hammad,hanz,likdevsec`):
+  `4_PER_ANGGOTA/<nama>/kiriman_001.txt`, maksimal 20 link per file (batas form), dibagi bergiliran, tanpa link dobel.
+- **Catatan link yang sudah dikirim** (`tandai_submit.py` → `5_SUDAH_DISUBMIT/<nama>/`). `finalize.py` tidak
+  membagikan link itu lagi walau dijalankan ulang selama minggu submit. Ada juga peringatan kalau sebuah link sudah
+  dicatat anggota lain.
+- Dokumentasi untuk tim 4 orang, tabel "Bagaimana tim tidak saling dobel", dan contoh pembagian sumber per anggota.
 
 ### Verifikasi (`finalize.py`)
 - Kalau halaman utama tampak bersih tapi sumber merekam path tertentu (situs sah yang diretas), URL ber-path itu

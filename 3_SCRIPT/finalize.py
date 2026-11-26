@@ -108,6 +108,15 @@ def from_old(row, old):
     tier = "B_cloaking" if old.get("tier") == "B_cloaking" else tier_of(row["category"], r, ok, bh)
     return {**r, "tier": tier}
 
+def load_submitted(folder):
+    """Kunci semua link di <folder>/**/*.txt (catatan link yang sudah dikirim anggota, lihat tandai_submit.py)."""
+    keys = set()
+    for f in Path(folder).rglob("*.txt"):
+        for l in f.read_text(encoding="utf-8", errors="ignore").splitlines():
+            l = l.strip()
+            if l and not l.startswith("#"): keys.add(norm_key(l.split()[0]))
+    return keys
+
 def old_key(r):
     """Kunci baris detail_verifikasi.csv lama, disamakan dengan db.row_key."""
     d = host_key(r["domain"])
@@ -155,9 +164,13 @@ def main():
     ap.add_argument("--anggota", default="", help="nama anggota dipisah koma, mis. budi,sari,andi")
     ap.add_argument("--pakai-cek-lama", action="store_true")
     ap.add_argument("--ikut-mati", action="store_true")
+    ap.add_argument("--sudah", default="5_SUDAH_DISUBMIT",
+                    help="folder catatan link yang sudah dikirim anggota (tidak akan dibagikan lagi)")
     a = ap.parse_args()
     utf8_console()
     out = Path(a.out)
+    sudah = load_submitted(a.sudah)
+    if sudah: print(f"{len(sudah)} link sudah pernah disubmit tim (dari {a.sudah}/) -> tidak dibagikan lagi")
 
     rows = [r for r in load_candidates(a.inp)
             if valid_form(submit_url(row_key(r))) and not is_whitelisted(r["domain"], allow_protected=True)
@@ -199,6 +212,9 @@ def main():
         keys.add(r["key"])
         (good if r["tier"] in ok_tiers else cloaked if r["tier"] == "B_cloaking" else dead).append(r)
     print(f"duplikat dibuang: {dup}")
+    # link yang sudah dikirim anggota mana pun: keluarkan dari semua daftar, supaya tidak terkirim dua kali
+    n_sudah = sum(r["key"] in sudah for r in good + dead + cloaked)
+    good, dead, cloaked = ([r for r in L if r["key"] not in sudah] for L in (good, dead, cloaked))
 
     # urutan submit judol: NEW A -> NEW B hidup -> known A -> known B hidup (-> B mati jika --ikut-mati)
     def prio(r): return ({"A_verified": 0, "B_title_live": 1, "B_title_dead": 4}[r["tier"]] + (0 if r["status"] == "NEW" else 2), -int(r["score"]))
@@ -246,6 +262,7 @@ def main():
     assert not (j & p), "domain muncul di judol DAN pinjol"
     urutan = [norm_key(u) for u in lines([out / "URUTAN_SUBMIT.txt"])]
     assert len(urutan) == len(set(urutan)) and set(urutan) == j, "URUTAN_SUBMIT tidak cocok dengan 1_JUDOL"
+    assert not (j | p) & sudah, "ada link yang sudah disubmit ikut dibagikan lagi"
     if names:
         bag = [norm_key(u) for u in lines(sorted((out / "4_PER_ANGGOTA").rglob("kiriman_*.txt")))]
         assert len(bag) == len(set(bag)) and set(bag) == j, "pembagian per anggota tidak cocok / ada dobel"
@@ -266,6 +283,7 @@ def main():
                f"3_GABUNGAN  : {len(judol) + len(pinjol):6d} link", "",
                "URUTAN_SUBMIT.txt   : judol urut prioritas -> NEW terverifikasi, NEW judul kuat, known terverifikasi, known judul kuat",
                "                      'known' = sudah ada di blocklist publik -> besar kemungkinan diklaim tim lain (Duplikat)"]
+    if sudah: summary.append(f"sudah disubmit tim  : {n_sudah} link dikeluarkan (catatan di {a.sudah}/, total {len(sudah)})")
     if dead: summary.append(f"cadangan_situs_mati : {len(dead)} link judul kuat tapi situs mati saat dicek (tidak disubmit)")
     if cloaked: summary.append(f"cadangan_cloaking   : {len(cloaked)} link judol hanya tampil ke Googlebot (tidak disubmit otomatis)")
     if names:

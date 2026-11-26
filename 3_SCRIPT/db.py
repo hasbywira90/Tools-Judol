@@ -175,12 +175,12 @@ def add_member_args(ap):
     ap.add_argument("root", nargs="?", default="2_DATA_MENTAH", help="folder data tim (default 2_DATA_MENTAH)")
     ap.add_argument("--nama", required=True, help="nama anggota tim, data disimpan di 2_DATA_MENTAH/<nama>/")
 
-def member_out(a):
+def member_out(a, quiet=False):
     """Isi a.out (folder data anggota) & a.shared (folder data tim) dari --nama."""
     nama = re.sub(r"[^a-z0-9_-]", "", a.nama.strip().lower().replace(" ", "_"))
     if not nama: sys.exit("--nama tidak boleh kosong (huruf/angka saja)")
     a.out, a.shared = str(Path(a.root) / nama), a.root
-    print(f"[{nama}] data disimpan di {a.out}", flush=True)
+    if not quiet: print(f"[{nama}] data disimpan di {a.out}", flush=True)
     return a
 
 def utf8_console():

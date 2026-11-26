@@ -12,6 +12,7 @@ Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
 | `2_DATA_MENTAH/<nama>/` | Kandidat hasil pencarian tiap anggota, sebelum disaring |
 | `3_SCRIPT/` | Program: pencari (`hunt.py`, `snowball.py`, `crt.py`, `commoncrawl.py`, `brave.py`), `mine.py`, `finalize.py`, `rules.py`, `db.py`, `seeds.txt`, `detect_collect.py` |
 | `4_CEK_URL_MANUAL/` | Cek daftar URL sendiri terhadap blocklist |
+| `5_SUDAH_DISUBMIT/<nama>/` | Catatan link yang sudah dikirim tiap anggota (`tandai_submit.py`). Tidak dibagikan lagi oleh `finalize.py` |
 
 ## Persiapan (WAJIB, sekali saja)
 
@@ -126,7 +127,7 @@ menjalankan `finalize.py --anggota ...` ke `1_HASIL_SIAP_SUBMIT/` seperti di bag
 memproses situs yang baru terverifikasi. `seeds.txt` bisa bentrok kalau dua orang menambah merek bersamaan.
 Kalau terjadi konflik, cukup ambil semua baris dari kedua sisi.
 
-### Kerja tim (3 orang)
+### Kerja tim (4 orang: hasby, hammad, hanz, likdevsec)
 
 1. **Data mentah per orang.** Tiap anggota menyimpan ke folder namanya sendiri (`2_DATA_MENTAH/hasby/`, dst.)
    lewat `--nama`. Karena tiap orang hanya mengubah folder miliknya, tidak ada konflik saat push.
@@ -141,15 +142,43 @@ Kalau terjadi konflik, cukup ambil semua baris dari kedua sisi.
 5. **Bagi tugas submit otomatis.** Koordinator menjalankan:
 
    ```
-   python -I 3_SCRIPT/finalize.py --anggota hasby,hammad,hanz
+   python -I 3_SCRIPT/finalize.py --anggota hasby,hammad,hanz,likdevsec
    ```
 
    Hasilnya ada di `1_HASIL_SIAP_SUBMIT/4_PER_ANGGOTA/<nama>/kiriman_001.txt`, dan seterusnya. Satu file =
    satu kiriman (maksimal 20 link), tinggal salin ke form. Link dibagi bergiliran supaya semua anggota mulai dari
    prioritas tertinggi (NEW dulu), dan tidak ada link yang dikirim dua orang (duplikat dari tim sendiri juga
    dihitung Duplikat).
-6. **Jangan mencari bersamaan dari satu WiFi.** Kuota urlscan 100 pencarian/jam per IP. Bagi sumbernya:
-   misalnya satu orang `hunt.py`, satu orang `crt.py` + `snowball.py`, satu orang `commoncrawl.py`.
+6. **Catat setiap kiriman.** Setelah mengirim, tandai supaya link itu tidak pernah dibagikan lagi
+   walaupun koordinator menjalankan ulang `finalize.py`:
+
+   ```
+   python -I 3_SCRIPT/tandai_submit.py --nama hammad 1 2 3     # kiriman_001..003 sudah dikirim
+   git add 5_SUDAH_DISUBMIT/hammad && git commit -m "submit hammad" && git push
+   ```
+7. **Bagi sumber pencarian, jangan mencari bersamaan dari satu WiFi.** Kuota urlscan dihitung per IP
+   (100 pencarian/jam). Contoh pembagian:
+
+   | Anggota | Tugas |
+   |---|---|
+   | hasby | `hunt.py` (urlscan) + koordinator `finalize.py` |
+   | hammad | `crt.py` + `snowball.py` |
+   | hanz | `commoncrawl.py --sites go.id,desa.id` |
+   | likdevsec | `commoncrawl.py --sites ac.id,sch.id,or.id,ponpes.id` + tinjau `usulan_kata_kunci.txt` |
+
+### Bagaimana tim tidak saling dobel
+
+| Tahap | Cara mencegah dobel | Syarat |
+|---|---|---|
+| **Hunting** | Tiap pencari membaca database **semua** anggota (`2_DATA_MENTAH/*/`) dan melewati domain/URL yang sudah ada | `git pull` sebelum hunting dan `git push` setelahnya. Data yang belum di-push tidak terlihat oleh anggota lain |
+| Dua orang menemukan link sama di waktu bersamaan (belum sempat pull) | Tidak dicegah saat hunting, tapi **tidak berbahaya**: `finalize.py` menggabungkan semua database lalu menyimpan satu entri per kunci lomba | Hanya membuang sedikit usaha |
+| **Pembagian submit** | `finalize.py --anggota` memberi tiap link ke **tepat satu** anggota, dan ini divalidasi otomatis | Hanya **koordinator** yang menjalankan `finalize.py` ke `1_HASIL_SIAP_SUBMIT/`. Tiap orang hanya mengirim file miliknya |
+| **Jalankan ulang selama minggu submit** | Link di `5_SUDAH_DISUBMIT/` dikeluarkan dari pembagian baru | Tiap anggota menjalankan `tandai_submit.py` dan push setelah mengirim. Setelah koordinator menjalankan ulang, **semua `git pull`** sebelum lanjut mengirim |
+| **Pengaman terakhir** | `tandai_submit.py` memberi peringatan kalau ada link yang sudah dicatat anggota lain. Form IMPHNEN juga memberi tahu kalau link sudah diklaim | Baca peringatannya. Kalau form bilang "sudah diklaim", jangan kirim |
+
+Progres `snowball_sudah.txt` dan `commoncrawl_sudah.txt` dicatat per anggota. Jadi kalau dua orang menjalankan
+`commoncrawl.py` untuk akhiran yang sama, pekerjaannya terulang (hasilnya tetap tidak dobel). Itu sebabnya
+sumbernya dibagi seperti tabel di atas.
 
 ### Menjelang submit (4–5 Des)
 

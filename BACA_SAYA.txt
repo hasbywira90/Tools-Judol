@@ -39,8 +39,12 @@ ISI FOLDER
     rules.py            kata kunci, normalisasi link (aturan duplikat lomba), whitelist
     db.py               database kandidat bersama (dipakai semua pencari)
     seeds.txt           TAMBAH nama/merek/frasa mencurigakan di sini ([judol] / [pinjol])
+    tandai_submit.py    catat link yang sudah kamu kirim -> 5_SUDAH_DISUBMIT/<nama>/
     detect_collect.py   cek daftar URL milik sendiri (dipakai folder 4)
     out/                hasil finalize lokal anggota (tidak di-push)
+
+5_SUDAH_DISUBMIT/<nama>/ -> Catatan link yang sudah DIKIRIM tiap anggota (dibuat tandai_submit.py).
+                          finalize.py tidak akan membagikan link ini lagi. JANGAN DIHAPUS.
 
 4_CEK_URL_MANUAL/      -> Cek daftar URL sendiri terhadap blocklist (tanpa internet).
     daftar_url.txt      isi URL/domain yang mau dicek, 1 per baris
@@ -65,7 +69,7 @@ CARA PAKAI (jalankan dari folder ini, di PowerShell)
      python -I 3_SCRIPT/mine.py --from 3_SCRIPT/out/detail_verifikasi.csv --apply 20
    lalu push folder 2_DATA_MENTAH/<nama> saja (+ seeds.txt kalau ada merek baru).
 3) KOORDINATOR saja: gabung data semua anggota, susun hasil akhir & bagi per anggota (+- 5-15 menit):
-     python -I 3_SCRIPT/finalize.py --anggota hasby,hammad,hanz
+     python -I 3_SCRIPT/finalize.py --anggota hasby,hammad,hanz,likdevsec
 4) Cek URL sendiri:
      python -I 3_SCRIPT/detect_collect.py 4_CEK_URL_MANUAL/daftar_url.txt 4_CEK_URL_MANUAL/hasil_cek
 
@@ -74,6 +78,12 @@ PENTING SAAT SUBMIT (buka Sab 5 Des 00.00 WIB, tutup Kam 10 Des 00.00 WIB)
 - Jalankan ulang langkah 2 & 3 tepat sebelum submit (situs judol cepat mati/pindah).
 - Submit sesuai URUTAN: file NEW dulu. Yang klaim pertama yang dapat poin.
 - Maks 20 link per kiriman, jeda 3 detik. Pakai file 4_PER_ANGGOTA/<nama>/kiriman_XXX.txt milikmu saja.
+- SETELAH MENGIRIM, CATAT (supaya tidak dibagikan/dikirim lagi oleh anggota lain):
+     python -I 3_SCRIPT/tandai_submit.py --nama <nama> 1 2 3      (nomor kiriman yang sudah dikirim)
+     git add 5_SUDAH_DISUBMIT/<nama> && git commit -m "submit <nama>" && git push
+- Kalau koordinator menjalankan ulang finalize.py: SEMUA git pull dulu sebelum lanjut mengirim
+  (nomor kiriman bisa berubah; link yang sudah dicatat tidak akan muncul lagi).
+- Kalau form bilang link "sudah diklaim", atau tandai_submit.py memberi peringatan: jangan kirim, kabari tim.
 - Pinjol: tinjau manual dulu, jangan langsung submit.
 
 Opsional, API key urlscan.io (gratis) agar kuota lebih besar:

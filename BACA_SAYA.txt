@@ -19,10 +19,11 @@ ISI FOLDER
     RINGKASAN.txt       jumlah link per kategori + status cek duplikat
     detail_verifikasi.csv  detail teknis (judul, skor, status hidup) - tidak perlu dibuka
 
-2_DATA_MENTAH/         -> Hasil pencarian SEBELUM disaring. JANGAN DIHAPUS.
-    <nama>/             folder tiap anggota (hasil hunt.py 2_DATA_MENTAH/<nama>)
+2_DATA_MENTAH/<nama>/  -> Hasil pencarian tiap anggota SEBELUM disaring. JANGAN DIHAPUS
+                          (contoh: 2_DATA_MENTAH/hasby/). Data baru digabung ke sini.
     database_kandidat.csv             database lengkap untuk script
-    kandidat_belum_diverifikasi.csv   semua kandidat (domain, url, kategori)
+    kandidat_belum_diverifikasi.csv   semua kandidat (domain, url, kategori, sumber)
+    snowball_sudah.txt, commoncrawl_sudah.txt   progres (supaya bisa dilanjut)
     log_pencarian.txt                 log proses pencarian terakhir
 
 3_SCRIPT/              -> Program.
@@ -52,18 +53,19 @@ CARA PAKAI (jalankan dari folder ini, di PowerShell)
 ---------------------------------------------------
 1) Ambil data terbaru tim:
      git pull
-2) Cari kandidat baru ke folder SENDIRI:
-     python -I -u 3_SCRIPT/hunt.py 2_DATA_MENTAH/<nama>      (urlscan, maks 100 pencarian/jam tanpa key)
-     python -I -u 3_SCRIPT/crt.py  2_DATA_MENTAH/<nama>      (domain baru dari sertifikat)
-     python -I -u 3_SCRIPT/commoncrawl.py 2_DATA_MENTAH/<nama>  (situs .go.id dll. yang diretas, gratis)
-     python -I -u 3_SCRIPT/brave.py 2_DATA_MENTAH/<nama>     (opsional, berbayar)
+2) Cari kandidat baru (ganti hasby dengan namamu; data masuk 2_DATA_MENTAH/<nama>/):
+     python -I -u 3_SCRIPT/hunt.py --nama hasby         (urlscan, maks 100 pencarian/jam tanpa key)
+     python -I -u 3_SCRIPT/crt.py --nama hasby          (domain baru dari sertifikat)
+     python -I -u 3_SCRIPT/commoncrawl.py --nama hasby  (situs .go.id dll. yang diretas, gratis)
+     python -I -u 3_SCRIPT/brave.py --nama hasby        (opsional, berbayar)
+   Jangan hunting bersamaan dari satu WiFi (kuota urlscan per IP).
    Putaran tambahan (lihat README "Alur berulang"):
      python -I 3_SCRIPT/finalize.py 2_DATA_MENTAH 3_SCRIPT/out
-     python -I -u 3_SCRIPT/snowball.py 2_DATA_MENTAH/<nama> --from 3_SCRIPT/out/detail_verifikasi.csv
+     python -I -u 3_SCRIPT/snowball.py --nama hasby --from 3_SCRIPT/out/detail_verifikasi.csv
      python -I 3_SCRIPT/mine.py --from 3_SCRIPT/out/detail_verifikasi.csv --apply 20
    lalu push folder 2_DATA_MENTAH/<nama> saja (+ seeds.txt kalau ada merek baru).
-3) SATU ORANG SAJA: verifikasi & susun hasil akhir + bagi per anggota (+- 5 menit):
-     python -I 3_SCRIPT/finalize.py --anggota hammad,budi,sari,andi
+3) KOORDINATOR saja: gabung data semua anggota, susun hasil akhir & bagi per anggota (+- 5-15 menit):
+     python -I 3_SCRIPT/finalize.py --anggota hasby,hammad,hanz
 4) Cek URL sendiri:
      python -I 3_SCRIPT/detect_collect.py 4_CEK_URL_MANUAL/daftar_url.txt 4_CEK_URL_MANUAL/hasil_cek
 

@@ -8,7 +8,7 @@ wajib kartu kredit & atribusi). Pengganti gratis: commoncrawl.py.
     https://api-dashboard.search.brave.com
     $env:BRAVE_API_KEY="isi-key"     # PowerShell
 
-Usage: python -I brave.py [out_dir] [--sites go.id,ac.id] [--kw "slot gacor,situs toto"] [--pages 2]
+Usage: python -I brave.py --nama <nama> [--sites go.id,ac.id] [--kw "slot gacor,situs toto"] [--pages 2]
                           [--umum] [--freshness pm]
 --umum      : juga cari kata kunci TANPA site: (judol di domain mana saja, hasilnya lebih banyak yang known)
 --freshness : batasi umur hasil: pd (24 jam), pw (minggu), pm (bulan), py (tahun)
@@ -20,7 +20,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 sys.path.insert(0, str(Path(__file__).parent))
 from rules import classify, is_whitelisted, is_skip_link, is_protected
-from db import Collector, load_seeds, load_blocklist, utf8_console, _clean
+from db import Collector, load_seeds, load_blocklist, utf8_console, _clean, add_member_args, member_out
 
 SITES = ["go.id", "ac.id", "sch.id", "desa.id", "or.id", "ponpes.id"]
 BRAVE_KW = ["slot gacor", "situs toto", "togel", "slot88", "maxwin", "link alternatif", "rtp slot",
@@ -45,15 +45,14 @@ def search(q, offset, key, freshness=None):
 def main():
     utf8_console()
     ap = argparse.ArgumentParser()
-    ap.add_argument("out", nargs="?", default="2_DATA_MENTAH")
-    ap.add_argument("--shared", default="2_DATA_MENTAH")
+    add_member_args(ap)
     ap.add_argument("--sites", default=",".join(SITES))
     ap.add_argument("--kw", default=",".join(BRAVE_KW))
     ap.add_argument("--pages", type=int, default=2, help="halaman per kueri (20 hasil/halaman, maks 10)")
     ap.add_argument("--umum", action="store_true")
     ap.add_argument("--freshness", choices=["pd", "pw", "pm", "py"])
     ap.add_argument("--min-score", type=int, default=3)
-    a = ap.parse_args()
+    a = member_out(ap.parse_args())
     key = os.environ.get("BRAVE_API_KEY")
     if not key: sys.exit("set dulu BRAVE_API_KEY (lihat keterangan di atas file ini)")
 

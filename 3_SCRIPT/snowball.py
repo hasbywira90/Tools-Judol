@@ -2,9 +2,9 @@
 Situs judol hampir selalu menautkan mirror, "link alternatif", situs saudara satu jaringan, dan
 halaman judol yang disisipkan di situs lain. Satu situs bisa menghasilkan belasan kandidat baru.
 
-Usage: python -I snowball.py [out_dir] [--from 1_HASIL_SIAP_SUBMIT/detail_verifikasi.csv]
+Usage: python -I snowball.py --nama <nama> [--from 1_HASIL_SIAP_SUBMIT/detail_verifikasi.csv]
                              [--tiers A_verified] [--max N] [--ulang]
-Sumber yang sudah pernah di-snowball dicatat di out_dir/snowball_sudah.txt dan dilewati
+Sumber yang sudah pernah di-snowball dicatat di 2_DATA_MENTAH/<nama>/snowball_sudah.txt dan dilewati
 (pakai --ulang untuk mengulang). Kandidat hasilnya WAJIB diverifikasi lagi lewat finalize.py.
 Alur berulang: finalize -> snowball -> finalize -> snowball ... (tiap putaran memakai temuan baru).
 """
@@ -14,19 +14,18 @@ from urllib.parse import urlparse
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(Path(__file__).parent))
 from rules import classify, is_whitelisted, is_skip_link, host_key, submit_url
-from db import Collector, load_seeds, load_blocklist, fetch, out_links, utf8_console
+from db import Collector, load_seeds, load_blocklist, fetch, out_links, utf8_console, add_member_args, member_out
 
 def main():
     utf8_console()
     ap = argparse.ArgumentParser()
-    ap.add_argument("out", nargs="?", default="2_DATA_MENTAH")
-    ap.add_argument("--shared", default="2_DATA_MENTAH")
+    add_member_args(ap)
     ap.add_argument("--from", dest="src", default="1_HASIL_SIAP_SUBMIT/detail_verifikasi.csv")
     ap.add_argument("--tiers", default="A_verified", help="tier sumber, dipisah koma")
     ap.add_argument("--max", type=int, default=0, help="batasi jumlah situs sumber (0 = semua)")
     ap.add_argument("--threads", type=int, default=20)
     ap.add_argument("--ulang", action="store_true", help="snowball ulang sumber yang sudah pernah")
-    a = ap.parse_args()
+    a = member_out(ap.parse_args())
 
     tiers = set(a.tiers.split(","))
     with open(a.src, encoding="utf-8") as fh:

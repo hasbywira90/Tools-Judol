@@ -9,7 +9,7 @@ Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
 | Folder | Isi |
 |---|---|
 | `1_HASIL_SIAP_SUBMIT/` | Hasil akhir yang sudah diverifikasi: `1_JUDOL`, `2_PINJOL`, `3_GABUNGAN` (per 1000 link) |
-| `2_DATA_MENTAH/` | Kandidat hasil pencarian sebelum disaring |
+| `2_DATA_MENTAH/<nama>/` | Kandidat hasil pencarian tiap anggota, sebelum disaring |
 | `3_SCRIPT/` | Program: pencari (`hunt.py`, `snowball.py`, `crt.py`, `commoncrawl.py`, `brave.py`), `mine.py`, `finalize.py`, `rules.py`, `db.py`, `seeds.txt`, `detect_collect.py` |
 | `4_CEK_URL_MANUAL/` | Cek daftar URL sendiri terhadap blocklist |
 
@@ -34,8 +34,9 @@ Kalau blocklist belum di-clone, `hunt.py` akan menampilkan peringatan saat dijal
 
 ## Pencegahan duplikat
 
-- **Duplikat dengan data sendiri:** dicegah otomatis oleh `2_DATA_MENTAH/database_kandidat.csv`.
-  Setiap pencarian baru digabung ke file ini, dan domain yang sudah ada tidak ditambahkan lagi.
+- **Duplikat dengan data sendiri:** dicegah otomatis oleh `2_DATA_MENTAH/<nama>/database_kandidat.csv`.
+  Setiap pencarian baru digabung ke file ini. Domain yang sudah ada, termasuk yang ada di database
+  anggota lain, tidak ditambahkan lagi.
   **Jangan hapus folder `2_DATA_MENTAH/`**, dan selalu `git pull` dulu sebelum mencari
   supaya data terbaru dari anggota tim lain ikut terbawa.
 - **Duplikat dengan daftar publik:** butuh blocklist hasil `git clone` di atas. Domain yang sudah
@@ -51,9 +52,12 @@ Kalau blocklist belum di-clone, `hunt.py` akan menampilkan peringatan saat dijal
 ## Cara pakai
 
 ```
-python -I -u 3_SCRIPT/hunt.py        # cari kandidat baru (maks 100 pencarian/jam tanpa API key)
-python -I 3_SCRIPT/finalize.py       # verifikasi, buang duplikat, susun 1_HASIL_SIAP_SUBMIT
+python -I -u 3_SCRIPT/hunt.py --nama hasby   # cari kandidat baru, ganti "hasby" dengan namamu
+python -I 3_SCRIPT/finalize.py               # KOORDINATOR saja: gabung data semua anggota & susun hasil akhir
 ```
+
+Semua script pencari (`hunt`, `crt`, `snowball`, `commoncrawl`, `brave`) wajib memakai `--nama`, dan
+datanya disimpan di `2_DATA_MENTAH/<nama>/`.
 
 ### Sumber pencarian
 
@@ -105,12 +109,12 @@ Anggota menjalankan putaran ini di komputernya sendiri. `finalize.py` diarahkan 
 (di-`.gitignore`) supaya tidak bentrok dengan `1_HASIL_SIAP_SUBMIT/` milik koordinator:
 
 ```
-python -I -u 3_SCRIPT/hunt.py     2_DATA_MENTAH/<nama>
-python -I -u 3_SCRIPT/crt.py      2_DATA_MENTAH/<nama>
-python -I -u 3_SCRIPT/commoncrawl.py 2_DATA_MENTAH/<nama>  # .go.id/.ac.id dll. yang diretas (gratis)
-python -I -u 3_SCRIPT/brave.py    2_DATA_MENTAH/<nama>     # opsional, berbayar
+python -I -u 3_SCRIPT/hunt.py        --nama <nama>
+python -I -u 3_SCRIPT/crt.py         --nama <nama>
+python -I -u 3_SCRIPT/commoncrawl.py --nama <nama>      # .go.id/.ac.id dll. yang diretas (gratis)
+python -I -u 3_SCRIPT/brave.py       --nama <nama>      # opsional, berbayar
 python -I    3_SCRIPT/finalize.py 2_DATA_MENTAH 3_SCRIPT/out
-python -I -u 3_SCRIPT/snowball.py 2_DATA_MENTAH/<nama> --from 3_SCRIPT/out/detail_verifikasi.csv
+python -I -u 3_SCRIPT/snowball.py    --nama <nama> --from 3_SCRIPT/out/detail_verifikasi.csv
 python -I    3_SCRIPT/mine.py --from 3_SCRIPT/out/detail_verifikasi.csv --apply 20
 # ulangi: hunt/crt memakai merek baru, snowball memakai situs yang baru terverifikasi
 ```
@@ -122,28 +126,30 @@ menjalankan `finalize.py --anggota ...` ke `1_HASIL_SIAP_SUBMIT/` seperti di bag
 memproses situs yang baru terverifikasi. `seeds.txt` bisa bentrok kalau dua orang menambah merek bersamaan.
 Kalau terjadi konflik, cukup ambil semua baris dari kedua sisi.
 
-### Kerja tim (tiap anggota punya folder sendiri)
+### Kerja tim (3 orang)
 
-```
-git checkout main && git pull
-python -I -u 3_SCRIPT/hunt.py 2_DATA_MENTAH/<nama>    # simpan ke folder sendiri -> tidak konflik saat push
-```
+1. **Data mentah per orang.** Tiap anggota menyimpan ke folder namanya sendiri (`2_DATA_MENTAH/hasby/`, dst.)
+   lewat `--nama`. Karena tiap orang hanya mengubah folder miliknya, tidak ada konflik saat push.
+   Domain yang sudah ditemukan anggota lain otomatis dilewati.
+2. **Hasil akhir hanya oleh koordinator.** Koordinator `git pull`, menjalankan `finalize.py`
+   (menggabungkan data semua anggota dan membuang duplikat), lalu push `1_HASIL_SIAP_SUBMIT/`.
+   Anggota lain jangan mengubah folder ini, cukup `git pull`. Kalau mau verifikasi sendiri,
+   arahkan ke `3_SCRIPT/out` (lihat Alur berulang).
+3. **Perubahan kode lewat branch.** `git checkout -b nama-perubahan`, push, lalu buat Pull Request.
+4. **Urutan kerja harian:** `git pull`, lalu jalankan pencari dengan `--nama <nama>`, lalu
+   `git add 2_DATA_MENTAH/<nama> 3_SCRIPT/seeds.txt`, `git commit`, `git push`.
+5. **Bagi tugas submit otomatis.** Koordinator menjalankan:
 
-`hunt.py` ikut membaca database anggota lain di `2_DATA_MENTAH/`, jadi domain yang sudah ditemukan
-teman tidak dicari lagi. **Push hanya folder `2_DATA_MENTAH/<nama>` milikmu.**
-Perubahan script dikerjakan di branch baru.
+   ```
+   python -I 3_SCRIPT/finalize.py --anggota hasby,hammad,hanz
+   ```
 
-**Satu orang saja** yang menjalankan `finalize.py` (script ini menghapus dan menulis ulang seluruh
-`1_HASIL_SIAP_SUBMIT/`). Script menggabungkan semua database anggota, lalu membagi link ke tiap
-anggota per kiriman 20 link:
-
-```
-python -I 3_SCRIPT/finalize.py --anggota hammad,budi,sari,andi
-```
-
-Hasilnya ada di `1_HASIL_SIAP_SUBMIT/4_PER_ANGGOTA/<nama>/kiriman_001.txt`, dan seterusnya. Tiap file
-berisi satu kiriman, jadi tinggal salin ke form. Link dibagi bergiliran supaya semua anggota mulai dari
-prioritas tertinggi, dan tidak ada link yang dikirim dua orang (duplikat dari tim sendiri juga dihitung Duplikat).
+   Hasilnya ada di `1_HASIL_SIAP_SUBMIT/4_PER_ANGGOTA/<nama>/kiriman_001.txt`, dan seterusnya. Satu file =
+   satu kiriman (maksimal 20 link), tinggal salin ke form. Link dibagi bergiliran supaya semua anggota mulai dari
+   prioritas tertinggi (NEW dulu), dan tidak ada link yang dikirim dua orang (duplikat dari tim sendiri juga
+   dihitung Duplikat).
+6. **Jangan mencari bersamaan dari satu WiFi.** Kuota urlscan 100 pencarian/jam per IP. Bagi sumbernya:
+   misalnya satu orang `hunt.py`, satu orang `crt.py` + `snowball.py`, satu orang `commoncrawl.py`.
 
 ### Menjelang submit (4–5 Des)
 

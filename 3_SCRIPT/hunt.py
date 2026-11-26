@@ -1,11 +1,11 @@
 """Cari & kumpulkan link mencurigakan (JUDOL + PINJOL) dari urlscan.io (pencarian judul halaman).
-Usage: python -I hunt.py [out_dir] [--days D] [--size N] [--pages P] [--min-score S] [--only judol|pinjol]
+Usage: python -I hunt.py --nama <nama> [--days D] [--size N] [--pages P] [--min-score S] [--only judol|pinjol]
 Env URLSCAN_API_KEY (opsional) untuk limit lebih besar.
-Hasil digabung (dedupe) ke out_dir/database_kandidat.csv (internal) & out_dir/kandidat_belum_diverifikasi.csv.
+Hasil digabung (dedupe) ke 2_DATA_MENTAH/<nama>/database_kandidat.csv (internal) & 2_DATA_MENTAH/<nama>/kandidat_belum_diverifikasi.csv.
 
-Kerja tim: tiap anggota pakai folder sendiri, mis. `hunt.py 2_DATA_MENTAH/budi`.
-Domain yang sudah ada di database anggota lain (semua database_kandidat.csv di bawah --shared)
-dilewati, jadi tidak dicari dua kali.
+Kerja tim: tiap anggota pakai --nama sendiri, data disimpan di 2_DATA_MENTAH/<nama>/.
+Domain yang sudah ada di database anggota lain (2_DATA_MENTAH/*/database_kandidat.csv) dilewati,
+jadi tidak dicari dua kali. Jangan hunting bersamaan dari satu WiFi: kuota urlscan dihitung per IP.
 """
 import sys, os, json, time, argparse
 from urllib.parse import quote
@@ -14,7 +14,7 @@ from urllib.error import HTTPError
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from rules import JUDOL_Q, PINJOL_Q, classify, is_whitelisted
-from db import Collector, load_seeds, load_blocklist, utf8_console
+from db import Collector, load_seeds, load_blocklist, utf8_console, add_member_args, member_out
 
 def search(q, size, days, key, after=None):
     full = f"({q}) AND date:>now-{days}d"
@@ -35,15 +35,13 @@ def search(q, size, days, key, after=None):
 def main():
     utf8_console()
     ap = argparse.ArgumentParser()
-    ap.add_argument("out", nargs="?", default="2_DATA_MENTAH")
+    add_member_args(ap)
     ap.add_argument("--size", type=int, default=100)
     ap.add_argument("--days", type=int, default=30)
     ap.add_argument("--pages", type=int, default=1, help="halaman hasil per query (100/halaman)")
     ap.add_argument("--min-score", type=int, default=4)
     ap.add_argument("--only", choices=["judol", "pinjol"])
-    ap.add_argument("--shared", default="2_DATA_MENTAH",
-                    help="folder induk data tim; database anggota lain di bawahnya ikut dipakai untuk dedupe")
-    a = ap.parse_args()
+    a = member_out(ap.parse_args())
     key = os.environ.get("URLSCAN_API_KEY")
     col = Collector(a.out, a.shared, load_blocklist())
     seeds = load_seeds()

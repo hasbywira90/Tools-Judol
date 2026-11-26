@@ -2,7 +2,7 @@
 Setiap kali situs memasang HTTPS, nama domainnya tercatat di log publik. Mirror judol baru
 biasanya muncul di sini dalam hitungan jam, sebelum masuk blocklist mana pun -> peluang NEW besar.
 
-Usage: python -I crt.py [out_dir] [--days 14] [--kw gacor,maxwin] [--no-seeds] [--only judol|pinjol]
+Usage: python -I crt.py --nama <nama> [--days 14] [--kw gacor,maxwin] [--no-seeds] [--only judol|pinjol]
 Kata kunci dicari di NAMA DOMAIN (bukan isi halaman). Default: CT_KW di bawah + merek di seeds.txt.
 Banyak domain hasil crt.sh belum punya isi (baru didaftarkan / parkir); finalize.py yang menyaringnya.
 
@@ -15,7 +15,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 sys.path.insert(0, str(Path(__file__).parent))
 from rules import classify, is_whitelisted
-from db import Collector, load_seeds, load_blocklist, utf8_console
+from db import Collector, load_seeds, load_blocklist, utf8_console, add_member_args, member_out
 
 CT_KW = {
     "judol": ["gacor", "maxwin", "togel", "situstoto", "totomacau", "slotgacor", "slot88", "slot777",
@@ -40,14 +40,13 @@ def query(kw, retries=3):
 def main():
     utf8_console()
     ap = argparse.ArgumentParser()
-    ap.add_argument("out", nargs="?", default="2_DATA_MENTAH")
-    ap.add_argument("--shared", default="2_DATA_MENTAH")
+    add_member_args(ap)
     ap.add_argument("--days", type=int, default=14, help="hanya sertifikat yang terbit N hari terakhir")
     ap.add_argument("--kw", default="", help="kata kunci tambahan (judol), dipisah koma")
     ap.add_argument("--no-seeds", action="store_true", help="jangan pakai merek dari seeds.txt")
     ap.add_argument("--only", choices=["judol", "pinjol"])
     ap.add_argument("--min-score", type=int, default=2)
-    a = ap.parse_args()
+    a = member_out(ap.parse_args())
 
     seeds = load_seeds()
     jobs = []

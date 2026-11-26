@@ -6,9 +6,9 @@ Script ini mengunduh daftar SEMUA URL yang terekam untuk *.go.id (dll.), lalu me
 sendiri URL yang path-nya berpola judol: /slot-gacor/, /AGEN-SBOBET-LINK-ALTERNATIF, ...jokerslot.html.
 Halaman spam SEO judol hampir selalu memakai kata kunci di URL-nya, jadi pola URL sudah sangat jitu.
 
-Usage: python -I commoncrawl.py [out_dir] [--sites go.id,ac.id] [--crawl CC-MAIN-2026-47] [--maks-per-host 50]
+Usage: python -I commoncrawl.py --nama <nama> [--sites go.id,ac.id] [--crawl CC-MAIN-2026-47] [--maks-per-host 50]
                                 [--batas-halaman N] [--threads 3]
-- Progres disimpan di out_dir/commoncrawl_sudah.txt; kalau terputus, jalankan ulang -> lanjut.
+- Progres disimpan di 2_DATA_MENTAH/<nama>/commoncrawl_sudah.txt; kalau terputus, jalankan ulang -> lanjut.
 - .go.id sekitar 280 halaman index (+- 20 menit). Server Common Crawl kadang 502/504: dicoba ulang otomatis.
 - --maks-per-host: satu situs yang diretas bisa berisi ratusan halaman judol. Tiap path dihitung entri
   terpisah oleh panitia, tapi ratusan entri dari satu situs berisiko dianggap spam. Default 50.
@@ -22,7 +22,7 @@ from urllib.error import HTTPError
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(Path(__file__).parent))
 from rules import classify, is_whitelisted, is_negative, host_key
-from db import Collector, load_seeds, load_blocklist, utf8_console
+from db import Collector, load_seeds, load_blocklist, utf8_console, add_member_args, member_out
 
 SITES = ["go.id", "ac.id", "sch.id", "desa.id", "or.id", "ponpes.id"]
 INDEX = "https://index.commoncrawl.org"
@@ -68,14 +68,13 @@ def judol_path(url):
 def main():
     utf8_console()
     ap = argparse.ArgumentParser()
-    ap.add_argument("out", nargs="?", default="2_DATA_MENTAH")
-    ap.add_argument("--shared", default="2_DATA_MENTAH")
+    add_member_args(ap)
     ap.add_argument("--sites", default=",".join(SITES))
     ap.add_argument("--crawl", default="", help="id koleksi, mis. CC-MAIN-2026-47 (default: terbaru)")
     ap.add_argument("--maks-per-host", type=int, default=50)
     ap.add_argument("--batas-halaman", type=int, default=0, help="maks halaman index per situs (0 = semua; untuk uji)")
     ap.add_argument("--threads", type=int, default=3)
-    a = ap.parse_args()
+    a = member_out(ap.parse_args())
 
     crawl = a.crawl or latest_crawl()
     api = f"{INDEX}/{crawl}-index"

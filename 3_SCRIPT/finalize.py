@@ -1,7 +1,8 @@
 """Verifikasi kandidat & susun output akhir (judol + pinjol), dipisah NEW/known dan dipecah per 1000.
 Usage: python -I finalize.py [hasil] [final] [--per 1000] [--anggota budi,sari,...] [--pakai-cek-lama] [--ikut-mati]
 
-- [hasil]  folder data mentah. Semua database_kandidat.csv di dalamnya (termasuk subfolder anggota) digabung.
+- [hasil]  folder data mentah. Semua 2_DATA_MENTAH/<nama>/database_kandidat.csv digabung (kolom "anggota").
+- KOORDINATOR saja yang menjalankan ke 1_HASIL_SIAP_SUBMIT. Anggota lain: arahkan ke 3_SCRIPT/out (tidak di-push).
 - --anggota        bagi URUTAN_SUBMIT ke tiap anggota, per kiriman 20 link (batas form IMPHNEN).
 - --pakai-cek-lama pakai hasil cek situs di detail_verifikasi.csv lama (tanpa internet) untuk domain yang sudah pernah dicek.
                    Jangan dipakai menjelang submit: situs judol cepat mati/pindah, cek ulang dulu.
@@ -115,10 +116,11 @@ def old_key(r):
 def load_candidates(inp):
     """Gabung semua database_kandidat.csv (milik tiap anggota), simpan skor tertinggi per kandidat."""
     files = sorted(Path(inp).rglob("database_kandidat.csv"))
-    if not files: sys.exit(f"tidak ada database_kandidat.csv di {inp}")
+    if not files: sys.exit(f"Tidak ada data di {inp}/<nama>/database_kandidat.csv. Jalankan hunt.py --nama <nama> dulu.")
     merged = {}
     for f in files:
         for k, r in load_db(f).items():
+            r["anggota"] = f.parent.name if f.parent != Path(inp) else ""
             cur = merged.get(k)
             if cur is None:
                 merged[k] = r
@@ -183,7 +185,7 @@ def main():
 
     rank = {t: i for i, t in enumerate(TIERS)}
     res.sort(key=lambda r: (r["status"] != "NEW", rank[r["tier"]], -int(r["score"])))
-    fields = ["domain", "submit", "key", "category", "status", "tier", "live", "body_hits", "score", "source",
+    fields = ["domain", "submit", "key", "category", "status", "tier", "live", "body_hits", "score", "source", "anggota",
               "title", *META_FIELDS, "cloak_title", "url", "seen", "query"]
     with open(out / "detail_verifikasi.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(res)

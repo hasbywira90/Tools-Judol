@@ -11,22 +11,25 @@ Usage: python -I finalize.py [hasil] [final] [--per 1000] [--anggota budi,sari,.
 Aturan lomba: http/https, tanpa port/user/IP, maks 300 karakter, 1 link per baris.
 Kunci duplikat: rules.norm_key (path tetap dihitung, peka huruf besar-kecil).
 """
-import sys, csv, shutil, ipaddress, argparse, datetime
+import sys, csv, shutil, ipaddress, argparse, datetime, collections
 from pathlib import Path
 from urllib.parse import urlparse
-from urllib.request import Request, urlopen
 from concurrent.futures import ThreadPoolExecutor
 sys.path.insert(0, str(Path(__file__).parent))
-from rules import body_hits, is_whitelisted, is_negative, norm_key, host_key, submit_url, has_path
+from rules import body_hits, is_whitelisted, is_negative, is_protected, norm_key, host_key, submit_url, has_path
+from db import load_db, row_key, fetch as http_fetch, page_meta, meta_text, utf8_console
 
 CATS = ("judol", "pinjol")
 # pinjol lebih rawan salah (berita/situs resmi), jadi syaratnya lebih ketat
 MIN_BODY = {"judol": 2, "pinjol": 3}
 MIN_TITLE = {"judol": 2, "pinjol": 2}
 MIN_SCORE_B = {"judol": 6, "pinjol": 8}
+# halaman di domain terlindungi (.go.id dll.): situs aslinya bisa memuat ARTIKEL tentang judi,
+# jadi wajib hidup, isi halaman kuat, DAN judul halamannya sendiri berbau judol. Tidak ada tier B.
+MIN_BODY_PROTECTED, MIN_TITLE_PROTECTED = 4, 2
 BATCH = 20  # maks link per kiriman di form IMPHNEN
 TIERS = ("A_verified", "B_title_live", "B_title_dead", "C_weak")
-UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/120 Safari/537.36"
+META_FIELDS = ("page_title", "og_title", "og_site", "meta_desc")
 
 def valid_form(u):
     p = urlparse(u)
@@ -39,64 +42,74 @@ def valid_form(u):
     return "." in p.hostname and p.hostname != "localhost" and len(u) <= 300
 
 def fetch(url):
-    try:
-        with urlopen(Request(url, headers={"User-Agent": UA}), timeout=15) as r:
-            return r.read(200000).decode("utf-8", "ignore").lower(), r.status < 400
-    except Exception:
-        return "", False
+    """-> (html huruf kecil, hidup?)"""
+    doc, ok, _ = http_fetch(url)
+    return doc.lower(), ok
 
 def tier_of(cat, row, ok, bh):
-    if is_negative(row.get("title")): return "C_weak"
+    titles = " ".join(filter(None, [row.get("title"), *(row.get(k) for k in META_FIELDS[:3])]))
+    if is_negative(titles): return "C_weak"
+    th = body_hits(cat, titles.lower())
+    if row.get("protected"):
+        return "A_verified" if ok and bh >= MIN_BODY_PROTECTED and th >= MIN_TITLE_PROTECTED else "C_weak"
     if ok and bh >= MIN_BODY[cat]: return "A_verified"
-    th = body_hits(cat, (row.get("title") or "").lower())
     if th >= MIN_TITLE[cat] and int(row["score"]) >= MIN_SCORE_B[cat]:
         return "B_title_live" if ok else "B_title_dead"
     return "C_weak"
 
 def check(row):
-    """Cek halaman utama dulu. Kalau bukti tidak cukup dan urlscan merekam path tertentu
-    (mis. situs sah yang diretas dan disisipi judol di satu halaman), cek & kirim URL ber-path itu."""
+    """Cek halaman utama dulu. Kalau bukti tidak cukup dan sumber merekam path tertentu
+    (mis. situs sah yang diretas dan disisipi judol di satu halaman), cek & kirim URL ber-path itu.
+    Domain terlindungi (.go.id dll.): HANYA URL ber-path yang dicek, halaman utama tidak pernah dikirim."""
     cat = row["category"]
-    targets = [submit_url(row["domain"])]
+    prot = is_protected(row["domain"])
+    targets = [] if prot else [submit_url(row["domain"])]
     if has_path(row.get("url")) and host_key(row["url"]) == row["domain"]:
         targets.append(submit_url(row["url"]))
+    need = MIN_BODY_PROTECTED if prot else MIN_BODY[cat]
     tried = []
     for t in targets:
         if not valid_form(t): continue
-        body, ok = fetch(t)
-        tried.append((t, ok, body_hits(cat, body)))
-        if ok and tried[-1][2] >= MIN_BODY[cat]: break  # bukti cukup: pakai link ini
+        raw, ok, _ = http_fetch(t)
+        body = raw.lower()
+        tried.append((t, ok, body_hits(cat, body), page_meta(raw)))
+        if ok and tried[-1][2] >= need: break  # bukti cukup: pakai link ini
     else:
-        tried = tried[:1]  # tidak ada yang cukup: pakai halaman utama
-    t, ok, bh = tried[-1] if tried else (targets[0], False, 0)
-    return {**row, "submit": t, "key": norm_key(t), "live": ok, "body_hits": bh, "tier": tier_of(cat, row, ok, bh)}
+        tried = tried[:1]  # tidak ada yang cukup: pakai target pertama
+    t, ok, bh, meta = tried[-1] if tried else ((targets or [submit_url(row["domain"])])[0], False, 0, {})
+    r = {**row, **{k: meta.get(k, "") for k in META_FIELDS}, "protected": prot,
+         "submit": t, "key": norm_key(t), "live": ok, "body_hits": bh}
+    return {**r, "tier": tier_of(cat, r, ok, bh)}
 
 def from_old(row, old):
     """Pakai hasil cek lama (tanpa internet)."""
     ok = str(old.get("live")) == "True"
     bh = int(old.get("body_hits") or 0)
     t = old.get("submit") or submit_url(row["domain"])
-    return {**row, "submit": t, "key": norm_key(t), "live": ok, "body_hits": bh, "tier": tier_of(row["category"], row, ok, bh)}
+    r = {**row, **{k: old.get(k, "") for k in META_FIELDS}, "protected": is_protected(row["domain"]),
+         "submit": t, "key": norm_key(t), "live": ok, "body_hits": bh}
+    return {**r, "tier": tier_of(row["category"], r, ok, bh)}
+
+def old_key(r):
+    """Kunci baris detail_verifikasi.csv lama, disamakan dengan db.row_key."""
+    d = host_key(r["domain"])
+    return (r.get("key") or norm_key(r.get("submit") or d)) if is_protected(d) else d
 
 def load_candidates(inp):
-    """Gabung semua database_kandidat.csv (milik tiap anggota) per domain, simpan skor tertinggi."""
+    """Gabung semua database_kandidat.csv (milik tiap anggota), simpan skor tertinggi per kandidat."""
     files = sorted(Path(inp).rglob("database_kandidat.csv"))
     if not files: sys.exit(f"tidak ada database_kandidat.csv di {inp}")
     merged = {}
     for f in files:
-        with open(f, encoding="utf-8") as fh:
-            for r in csv.DictReader(fh):
-                if not r.get("domain"): continue
-                r["domain"] = host_key(r["domain"]); r["category"] = r.get("category") or "judol"
-                r["score"] = r.get("score") or "0"; r["status"] = r.get("status") or "NEW"
-                cur = merged.get(r["domain"])
-                if cur is None:
-                    merged[r["domain"]] = r
-                else:
-                    known = "known" in (cur["status"], r["status"])
-                    if int(r["score"]) > int(cur["score"]): merged[r["domain"]] = cur = r
-                    if known: cur["status"] = "known"
-    print(f"gabung {len(files)} database: {len(merged)} domain unik")
+        for k, r in load_db(f).items():
+            cur = merged.get(k)
+            if cur is None:
+                merged[k] = r
+            else:
+                known = "known" in (cur["status"], r["status"])
+                if int(r["score"]) > int(cur["score"]): merged[k] = cur = r
+                if known: cur["status"] = "known"
+    print(f"gabung {len(files)} database: {len(merged)} kandidat unik")
     return list(merged.values())
 
 def write_chunks(folder, entries, per, name):
@@ -124,19 +137,21 @@ def main():
     ap.add_argument("--pakai-cek-lama", action="store_true")
     ap.add_argument("--ikut-mati", action="store_true")
     a = ap.parse_args()
+    utf8_console()
     out = Path(a.out)
 
     rows = [r for r in load_candidates(a.inp)
-            if valid_form(submit_url(r["domain"])) and not is_whitelisted(r["domain"])]
+            if valid_form(submit_url(row_key(r))) and not is_whitelisted(r["domain"], allow_protected=True)
+            and (not is_protected(r["domain"]) or "/" in row_key(r))]
     old = {}
     if a.pakai_cek_lama and (out / "detail_verifikasi.csv").exists():
         with open(out / "detail_verifikasi.csv", encoding="utf-8") as fh:
-            old = {host_key(r["domain"]): r for r in csv.DictReader(fh)}
-    reuse = [r for r in rows if r["domain"] in old]
-    todo = [r for r in rows if r["domain"] not in old]
+            old = {old_key(r): r for r in csv.DictReader(fh)}
+    reuse = [r for r in rows if row_key(r) in old]
+    todo = [r for r in rows if row_key(r) not in old]
     print(f"cek {len(todo)} kandidat lewat internet" + (f", {len(reuse)} pakai hasil cek lama" if reuse else "") + " ...")
     with ThreadPoolExecutor(30) as ex: res = list(ex.map(check, todo))
-    res += [from_old(r, old[r["domain"]]) for r in reuse]
+    res += [from_old(r, old[row_key(r)]) for r in reuse]
     if not res: sys.exit("tidak ada kandidat yang lolos format/whitelist")
 
     out.mkdir(parents=True, exist_ok=True)
@@ -150,7 +165,8 @@ def main():
 
     rank = {t: i for i, t in enumerate(TIERS)}
     res.sort(key=lambda r: (r["status"] != "NEW", rank[r["tier"]], -int(r["score"])))
-    fields = ["domain", "submit", "key", "category", "status", "tier", "live", "body_hits", "score", "title", "url", "seen", "query"]
+    fields = ["domain", "submit", "key", "category", "status", "tier", "live", "body_hits", "score", "source",
+              "title", *META_FIELDS, "url", "seen", "query"]
     with open(out / "detail_verifikasi.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore"); w.writeheader(); w.writerows(res)
 
@@ -216,7 +232,10 @@ def main():
                f"1_JUDOL     : {len(judol):6d} link  (NEW {cnt(judol, 'NEW')}, known {cnt(judol, 'known')})",
                f"              A_verified {tcnt(judol, 'A_verified')}, B_title_live {tcnt(judol, 'B_title_live')}"
                + (f", B_title_dead {tcnt(judol, 'B_title_dead')}" if a.ikut_mati else ""),
-               f"              link ber-path (bukan halaman utama): {sum('/' in r['key'] for r in judol)}",
+               f"              link ber-path (bukan halaman utama): {sum('/' in r['key'] for r in judol)}"
+               f", di situs .go.id/.ac.id/dll. yang diretas: {sum(bool(r['protected']) for r in judol)}",
+               "              per sumber: " + ", ".join(f"{s} {c}" for s, c in
+                   sorted(collections.Counter(r.get('source') or 'urlscan' for r in judol).items())),
                f"2_PINJOL    : {len(pinjol):6d} link  (TINJAU MANUAL sebelum submit, tidak masuk URUTAN_SUBMIT)",
                f"3_GABUNGAN  : {len(judol) + len(pinjol):6d} link", "",
                "URUTAN_SUBMIT.txt   : judol urut prioritas -> NEW terverifikasi, NEW judul kuat, known terverifikasi, known judul kuat",

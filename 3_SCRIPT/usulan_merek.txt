@@ -1,0 +1,144 @@
+# Merek dari situs terverifikasi yang BELUM ada di seeds.txt
+# jumlah_domain  merek  (berapa domain yg namanya memuat merek)  contoh
+   26  multibet88             (0)  api-fictivebox.pages.dev, asgelettrosicurezza-c5m.pages.dev, asgelettrosicurezza.pages.dev
+   20  badak138               (2)  amp-ashtabulacountyohlocksmith-com-29072026.pages.dev, amp-francophonesamalte-com-30072026.pages.dev, amp-www-bcbaschaumburg-com-26092026.pages.dev
+   18  raja168                (0)  amp-fiddleybits-com-30072026.pages.dev, amp-globegistic-com-30072026.pages.dev, amp-mibrochile-com-30072026.pages.dev
+   16  olxtoto                (10)  4d.olxworld4.shop, al-aali-olxtoto.pages.dev, arena-paling-lengkap.pages.dev
+   16  nagarp                 (1)  amp-asbsolutionsindia-com-29072026.pages.dev, amp-germandiputado-com-26092026.pages.dev, amp-mohsensart-com-30072026.pages.dev
+   14  tante777               (0)  amtrak-parris-01e.pages.dev, amtrak-parris-f0f.pages.dev, amtrak-parris.pages.dev
+   13  rodarp                 (0)  amp-harriethotels-com-26092026.pages.dev, amp-icompanyh-com-27072026.pages.dev, amp-www-ctcm-inc-com-30072026.pages.dev
+   13  spinbet99              (0)  amtrak-parris-01e.pages.dev, amtrak-parris-f0f.pages.dev, amtrak-parris.pages.dev
+   10  bos288                 (1)  amp-ammasolidest-com-30072026.pages.dev, amp-sneaker-starter-com-26092026.pages.dev, amp-sreevenkateswaramotors-com-26092026.pages.dev
+   10  rajalangit             (1)  amp-cementrateinpakistan-com-10092026.pages.dev, amp-jennyalvesartistry-com-29072026.pages.dev, amp-knowyourdigipin-com-29072026.pages.dev
+   10  desabet                (0)  google-hostnac-4tq.pages.dev, google-hostnac-80n.pages.dev, google-hostnac-8nm.pages.dev
+   10  dewirp                 (0)  amp-dralkhalaf-com-26092026.pages.dev, amp-ticknorenterprises-com-28072026.pages.dev, amp-unitedwebservice-com-27072026.pages.dev
+   10  mbg123                 (0)  amp-pitscholarbooks-com-29072026.pages.dev, amp-www-amphi-inc-com-26092026.pages.dev, amp-www-benimsarkilarim-com-30072026.pages.dev
+   10  rajajudi               (0)  amp-myak2-com-26092026.pages.dev, amp-www-nextlvlvolleyball-com-29072026.pages.dev, amp-www-nextlvlvolleyball-com-30072026.pages.dev
+    9  olx188                 (9)  olx188-login-parlay2.pages.dev, olx188-mahjong.pages.dev, olx188-parlay1.pages.dev
+    9  cuanwin                (2)  amp-googlax-com-26092026.pages.dev, amp-www-inchandmm-com-26092026.pages.dev, amp-www-memorial-sogijyo-com-26092026.pages.dev
+    9  agenrp                 (1)  agenrp-211.dirtychaicocktail.com, amp-appollogroup-tv-com-26092026.pages.dev, amp-renovatehermasterclass-com-26092026.pages.dev
+    9  fijislot               (0)  amp-intaketalkshow-com-30072026.pages.dev, amp-www-eternalheartcelebrations-com-26092026.pages.dev, amp-www-marthanowak-com-26092026.pages.dev
+    8  gamingbet99            (8)  gamingbet99-agen-judi-online-resmi.pages.dev, gamingbet99-agen-judi-online-terbaik-di-asia.pages.dev, gamingbet99-agen-judi-online-terbaik-di-indonesia.pages.dev
+    8  juragankoin99          (0)  client-catalogpl.pages.dev, gelatinideas.pages.dev, halfmoonwallet.pages.dev
+    8  seosemesta             (0)  beta-trangpolice.pages.dev, databank-mpspc.pages.dev, gemilang-jakimsarawak.pages.dev
+    7  nagahoki               (1)  amp-sobhasec1noidaextension-com-29072026.pages.dev, amp-webdesigntechpal-com-25072026.pages.dev, amp-www-kenturaa-com-30072026.pages.dev
+    6  rajajp                 (0)  amp-illust-tabineko-com-26092026.pages.dev, amp-studiobeili-com-27072026.pages.dev, amp-www-mandyhenderly-com-29072026.pages.dev
+    6  taspentoto             (0)  jalurtaspen1.com, jalurtaspen2.com, jalurtaspen3.com
+    6  vegas123               (0)  ansambel-ekart.si, cabinetstnicolas.fr, rm13seguros-tempsite1.pages.dev
+    5  aqua365                (5)  aqua365login-play.pages.dev, aqua365login.pages.dev, aqua365loginew.pages.dev
+    5  air168                 (0)  juditaruhanbolaibcbet.com, juditaruhanbolaibcbetonline.com, juditaruhanbolaibcbetonline.pages.dev
+    4  afb365                 (4)  mobile.afb365art.site, mobile.afb365as.site, mobile.afb365go.site
+    4  11bo                   (0)  olxtotoagg.buzz, olxtotoapp.buzz, olxtotoxil.buzz
+    4  empire88               (0)  amp-ask-indiagnk-com-28072026.pages.dev, lp-ask-indiagnk-com-28072026.pages.dev, lp-lebgid-com-31072026.pages.dev
+    4  konohatoto             (0)  amp-mrfatbelly-com-27072026.pages.dev, amp-starcitizen-israel-com-28072026.pages.dev, lp-bajaairandsea-com-28072026.pages.dev
+    4  mansion77              (0)  intellippt-janjisuci.pages.dev, kebabbruce.com, kogikoreanbbq.net
+    4  rajastar               (0)  amp-joy-us-com-29072026.pages.dev, amp-www-nothingisjustthere-com-30072026.pages.dev, amp-www-simplyderanged3d-com-30072026.pages.dev
+    4  ular288                (0)  hub3.regionalsaving.com, super1.trilenssafety.com, super2.trilenssafety.com
+    3  garuda69               (2)  amp-garuda69gold-com-1deb363d65.pages.dev, amp-garuda69now-com-8656940ebe.pages.dev, amp-gmkintlpartners-com-6390472f24.pages.dev
+    3  alexistogel            (1)  bandar-togel-online-toto-macau-wkwkwk.pages.dev, login.alexistogel-macau.com, roofing-store.co.uk
+    3  dora77                 (1)  alkhabarpost.com, data.kopikitab.com, rtp02-dora77in.pages.dev
+    3  macan288               (1)  contact.westchestermobiledetail.com, rtpmacan288-3.pages.dev, tender.outbacksteakhousebuenapark.com
+    3  super33                (1)  assigntrack-super33.pages.dev, google-kampret.pages.dev, mnetservice.pages.dev
+    3  dewa1000               (0)  exerciciosdeespanhol-atividades-pronomes-pessoais.pages.dev, mj-pizzatwistkendallpark.pages.dev, pizzamenuvillapizzaburlington.pages.dev
+    3  duren777               (0)  account-babafig-emw.pages.dev, lilili-ustabuca-edl.pages.dev, smtp-bibliotecaunicef-34i.pages.dev
+    3  gempa777               (0)  amp-romaitalianristorante.pages.dev, lifeinspiredsolutions-privacy.pages.dev, parentsecurityonlinecom.pages.dev
+    3  idamantoto             (0)  link-belajar-edu-com.pages.dev, link.belajar-edu.com, okegas-okegassss.pages.dev
+    3  jipan288               (0)  footbike99.pages.dev, rocket4.personalinjurylawyerhaywardca.com, top4.thebargaincounter.com
+    3  merdeka138             (0)  osaka-consul-6rg.pages.dev, osaka-consul-9x8.pages.dev, services-1.dukenails.com
+    3  motowin77              (0)  amtrak-parris-01e.pages.dev, amtrak-parris-f0f.pages.dev, amtrak-parris.pages.dev
+    3  pinang377              (0)  contact-6w4.pages.dev, hoakcuih.pages.dev, seminars-bqo.pages.dev
+    3  zonawin777             (0)  lib.ntc.ceo, merdekakreasi.co.id, merdekakreasitentangkami.hifisipunisri.eu.com
+    2  bpjs777                (2)  bpjs777.fun, bpjs777daftarjudi.com
+    2  damaibet               (2)  bandarslotdamaibet.com, damaibet-resmi.net
+    2  datatoto               (2)  datatoto.app, datatoto.shop
+    2  f200m                  (2)  f200mnavi.com, f200mofficial1.com
+    2  freebet                (2)  freebet-satudata-bombanakab.pages.dev, freebet-situs-judi-online.pages.dev
+    2  grab4d                 (2)  g4d-lp-day107-grab4d-agen-slot-online-terpercaya.pages.dev, g4d-lp-day51-grab4d-sweet-bonanza-gacor.pages.dev
+    2  kokatoto999            (2)  kokatoto999-tpc.shop, mail.kokatoto999-tpc.shop
+    2  ligabandot             (2)  ligabandotmaxwin.zerolux168.vip, rank-ligabandotorg1.cloud
+    2  ligaklik               (2)  mobile.ligaklik-link365bola.vip, mobile.ligaklik-parlay365.vip
+    2  mpo809                 (2)  mpo809login-bosmudacom-b56.pages.dev, mpo809login.com
+    2  nagawin                (2)  nagawin-cuandatangkocar-slotgacor-com.pages.dev, nagawin-login-gameonline.pages.dev
+    2  obor138                (2)  obor138-daftar-login-slot.pages.dev, obor138-situsslotgacor-today.pages.dev
+    2  olx138                 (2)  olx138.fit, olx138.health
+    2  olxslot                (2)  ampresmi-olxslot.pages.dev, redirecttracker-blog-olxslot-2025.pages.dev
+    2  semutwin               (2)  playinsemutwin.pages.dev, semutwingacor.pages.dev
+    2  srikandi88             (2)  regalohopefoundation-srikandi88.pages.dev, saumasale-srikandi88.pages.dev
+    2  surga33                (2)  aku-teman-google-surga33.pages.dev, clients-surga33.pages.dev
+    2  visa4d                 (2)  quentinengland-visa4d.pages.dev, spin-visa4d.pages.dev
+    2  visabet88              (2)  dtigt49072.visabet88like.com, visabet88-hoki.com
+    2  wayang88               (2)  login-daftar-wayang88.pages.dev, login-utama-resmi-wayang88.pages.dev
+    2  alfabet88              (1)  alfabet88-daftar-sbobetonline.pages.dev, loginsbobet.pages.dev
+    2  amanahtoto             (1)  serunya-bermain-togel-di-amanahtoto.pages.dev, theyellowkitchen-login.pages.dev
+    2  arya88                 (1)  addictedotr-9k1.pages.dev, arya88-login.pages.dev
+    2  asiatogel88            (1)  packages-superiorbathroomrenovations.pages.dev, stominsk10-asiatogel88.pages.dev
+    2  badak178               (1)  badak178-cuandatang-slotgacor-com.pages.dev, wis77thai.pages.dev
+    2  bolahiu                (1)  amp-bolahiushop.pages.dev, bolahermes.pages.dev
+    2  dewi222                (1)  completemerchantservice.com, dewi222login.com
+    2  dnaslot                (1)  lp-edux.pages.dev, portal.dnaslot88.online
+    2  evostoto               (1)  evosroyal4.evostoto88.workers.dev, pitchmeparis-new-google.pages.dev
+    2  hmslot99               (1)  gasskan-trosss.pages.dev, rtphmslot99-pragmatic.pages.dev
+    2  horus303               (1)  danawa.asshijab.com, login-horus303-terbaru.pages.dev
+    2  jonitogel              (1)  clinicaandrade-jonitogel.pages.dev, system.seoraiper.pro
+    2  king88bet              (1)  alliance-ssd.org, king88betlogin.online
+    2  koi88                  (1)  contaequipapt.pages.dev, sa-tech-koi88login-info.pages.dev
+    2  koitoto                (1)  exultcorp.com, koitotobagus-saaacademy-edu-bd.pages.dev
+    2  luxeau777              (1)  luxeau.bar, luxeau777.luxe
+    2  mariatogel             (1)  masuk-bengkeltogel-angkacuan.pages.dev, secure-leaptraining-mariatogel.pages.dev
+    2  olx444                 (1)  olx-hoki-quest.pages.dev, scatter-hitam-olx444.pages.dev
+    2  olx69                  (1)  olx69-baru.pages.dev, sukses-selalu-kawan.pages.dev
+    2  permata888             (1)  24webpost-permata8881.pages.dev, englishvocabularyandspellingdictionary-googlebaikhati.pages.dev
+    2  pucuk4d                (1)  passport-services.pages.dev, pucuk4d-login-slot-online-mudah.pages.dev
+    2  rajabotak              (1)  emitsun-services.pages.dev, rajabotak-cuandatang-slotgacor-com.pages.dev
+    2  abctoto                (0)  heoquaysg.com, phenixtherapyandwellness.com
+    2  agenhoki               (0)  bosangkasekalii.pages.dev, sayamau-mainjuga.pages.dev
+    2  akunbos                (0)  federaljournalmm.pages.dev, sakamotoagency.com
+    2  bacan4d                (0)  contact-lations-trans.pages.dev, opac-contact.pages.dev
+    2  bdslot88               (0)  likenew-praxissss.pages.dev, rudaleticaconsultores-ishg.pages.dev
+    2  crs99                  (0)  drajaysbestdentalcare.com, harassantamariadelmar.com
+    2  dayak77                (0)  amp-hickspllc-com-28072026.pages.dev, lp-hickspllc-com-28072026.pages.dev
+    2  dewa123                (0)  der-schenker.de, mercedes-benz-kib.de
+    2  dewalangit77           (0)  playiun-privacy-policy.pages.dev, test-mcut-edu-pk.pages.dev
+    2  dewaslot               (0)  chat-labcito.pages.dev, website-buiatrialatinoamericano2025.pages.dev
+    2  gta777                 (0)  google-naik-terus.pages.dev, semoga-naik-google.pages.dev
+    2  harbet35               (0)  www-klinika-skinsilk-reviews.pages.dev, www-thespiritualholistic-contact.pages.dev
+    2  hgo909                 (0)  customers-dev-site.pages.dev, google-mantap.pages.dev
+    2  hoki885                (0)  googlestecu.pages.dev, tapikuberada-lampumerah.pages.dev
+    2  indoplay77             (0)  contact-international-dmca.pages.dev, kimbek-konten.pages.dev
+    2  istanapetir            (0)  emngs-google-peler.pages.dev, honda-ikbb.pages.dev
+    2  jawa88                 (0)  about.louietireservice.com, louietireservice.com
+    2  jeboltogel             (0)  mck-shoppatisseriemonaco-com.pages.dev, public-rsector.pages.dev
+    2  jpmania                (0)  tuote-osasto-rannesiteet-new.pages.dev, tuote-osasto-rannesiteet.pages.dev
+    2  juantoto               (0)  conozcasucliente.sdm.com.do, ft1-use-qa-sc9-cd01.azurewebsites.net
+    2  juara288               (0)  services-peakportals.pages.dev, swamisamarth.com
+    2  jurigankoin99          (0)  en-consul-13k.pages.dev, en-consul-8u0.pages.dev
+    2  kontan88               (0)  alhikmah-price-packages.pages.dev, xamp-novas-co-id-dev-secreat-siscontent.pages.dev
+    2  kudaputihslot          (0)  juedischer-kulturweg-heilbro-243.pages.dev, juedischer-kulturweg-heilbro-czk.pages.dev
+    2  ligaciputra            (0)  contact-juraganparlaybetku.pages.dev, support-jp-slot-ligaa777.pages.dev
+    2  longtogel              (0)  dv.logapp.valmet.com, ust-expiry-notification-service-bus.brieflycover.co.uk
+    2  maka77                 (0)  contactku.pages.dev, josecano-fitness.pages.dev
+    2  mamen123               (0)  aisd-police.com, changetowellness.com
+    2  mantulslot             (0)  vrlogin1.protezescheletate.com, vrlogin3.ptfahim.com
+    2  mbo128                 (0)  kelasindustrirpl.aqrapanadayamandiri.com, tanam.aqrapanadayamandiri.com
+    2  mpo1212                (0)  clients-axxiom.pages.dev, instagram-layyananuraisha.pages.dev
+    2  nagaspin99             (0)  google-benci-naga.pages.dev, google-si-cumiklan.pages.dev
+    2  nibung88               (0)  dueliesaz.com, login-shoptheexchange.pages.dev
+    2  ninja123               (0)  cotilloncotyland.com.ar, hevostarvikeaimarautio.fi
+    2  pgslot                 (0)  expo.mesafe-ltd.com, limeberry-product-category-google-tv.pages.dev
+    2  pgtoto                 (0)  caravanandmotorhomewindows-buscamper-windows.pages.dev, caravanandmotorhomewindows-quotation-form.pages.dev
+    2  playaja                (0)  amp-kalanishtha-contact.pages.dev, supplywizards-amp.pages.dev
+    2  prada188               (0)  jomblohilangarah.pages.dev, slot-gacor23.com
+    2  raja888                (0)  osaka-consul-6rg.pages.dev, osaka-consul-9x8.pages.dev
+    2  raja888slot            (0)  osaka-consul-6rg.pages.dev, osaka-consul-9x8.pages.dev
+    2  ratugacor              (0)  akses-cshmssn88.pages.dev, akses-wogency.pages.dev
+    2  raya22                 (0)  foodbank-mrct.pages.dev, mrct-foodbank.pages.dev
+    2  rokokbet               (0)  amp-aishaedu.pages.dev, revisi-aishaedu-96a.pages.dev
+    2  royalhoki77            (0)  bermainpakaipulsabareng-rh77.pages.dev, slotjackpot-rh77-slotpulsa.pages.dev
+    2  sabithoki              (0)  bjhlogistics-warehouse-service2.pages.dev, metamorphosisstudio-org.pages.dev
+    2  slotqris               (0)  authorruangoto.pages.dev, likenew-epmapaq.pages.dev
+    2  spbutoto               (0)  kontol.fdtbnet.com, lightnet-produser.pages.dev
+    2  stake                  (0)  construyetudomo.cl, rosrackrepairs.cl
+    2  sungaitoto             (0)  hidup-adalah-seni-memilih.pages.dev, meblebingo.pages.dev
+    2  supraslot              (0)  ivanny.com, supravip-login.pages.dev
+    2  terminal4d             (0)  aere.elprimer-grande.com, wans-barbar-google.pages.dev
+    2  vios4d                 (0)  contact-us-8lo.pages.dev, contact-us-d5v.pages.dev

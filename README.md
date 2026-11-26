@@ -1,6 +1,6 @@
 # Tools Deteksi Link Judol & Pinjol
 
-Mencari, memverifikasi, dan mengumpulkan link/domain judi online (judol) dan pinjaman online (pinjol) mencurigakan dari urlscan.io. Hasilnya disusun rapi per 1000 link dan tanpa duplikat.
+Mencari, memverifikasi, dan mengumpulkan link/domain judi online (judol) dan pinjaman online (pinjol) mencurigakan dari beberapa sumber publik: urlscan.io, link di dalam situs judol (snowball), log sertifikat HTTPS (crt.sh), dan mesin pencari (Brave). Hasilnya disusun rapi per 1000 link dan tanpa duplikat.
 
 Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
 
@@ -10,7 +10,7 @@ Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
 |---|---|
 | `1_HASIL_SIAP_SUBMIT/` | Hasil akhir yang sudah diverifikasi: `1_JUDOL`, `2_PINJOL`, `3_GABUNGAN` (per 1000 link) |
 | `2_DATA_MENTAH/` | Kandidat hasil pencarian sebelum disaring |
-| `3_SCRIPT/` | Program (`hunt.py`, `finalize.py`, `rules.py`, `seeds.txt`, `detect_collect.py`) |
+| `3_SCRIPT/` | Program: pencari (`hunt.py`, `snowball.py`, `crt.py`, `brave.py`), `mine.py`, `finalize.py`, `rules.py`, `db.py`, `seeds.txt`, `detect_collect.py` |
 | `4_CEK_URL_MANUAL/` | Cek daftar URL sendiri terhadap blocklist |
 
 ## Persiapan (WAJIB, sekali saja)
@@ -54,6 +54,56 @@ Kalau blocklist belum di-clone, `hunt.py` akan menampilkan peringatan saat dijal
 python -I -u 3_SCRIPT/hunt.py        # cari kandidat baru (maks 100 pencarian/jam tanpa API key)
 python -I 3_SCRIPT/finalize.py       # verifikasi, buang duplikat, susun 1_HASIL_SIAP_SUBMIT
 ```
+
+### Sumber pencarian
+
+Semua pencari menulis ke database yang sama (`2_DATA_MENTAH/<nama>/database_kandidat.csv`), saling
+dedupe, dan **semua hasilnya wajib lewat `finalize.py`**, yang membuka tiap link dan mengecek isinya.
+
+| Script | Mencari dari | Kuat untuk | Perlu |
+|---|---|---|---|
+| `hunt.py` | Judul halaman yang terekam di arsip urlscan.io | Situs yang pernah di-scan orang. Banyak `*.pages.dev` | - (API key opsional) |
+| `snowball.py` | Link di dalam situs judol terverifikasi (mirror, "link alternatif", situs saudara) | Mirror satu jaringan, juga halaman judol yang disisipkan di situs lain | - |
+| `crt.py` | Log sertifikat HTTPS publik (crt.sh), dicocokkan dengan **nama domain** | Domain **baru** yang belum masuk blocklist mana pun, jadi peluang NEW besar | - |
+| `brave.py` | Mesin pencari: `site:go.id "slot gacor"` dan sejenisnya | Halaman judol yang disisipkan di situs **.go.id, .ac.id, .sch.id, .desa.id** yang diretas | `BRAVE_API_KEY` |
+| `mine.py` | Judul, `og:site_name`, dan meta situs terverifikasi | Menambang **merek** baru (masuk `seeds.txt`) dan **usulan frasa** kata kunci | - |
+
+Catatan per sumber:
+- **crt.py** tidak menemukan subdomain `*.pages.dev`, `*.blogspot.com`, dan sejenisnya, karena platform itu
+  memakai sertifikat wildcard. Sumber ini melengkapi urlscan, yang hasilnya didominasi `pages.dev`.
+- **brave.py**: daftar key di <https://api-dashboard.search.brave.com> (ada paket gratis dengan kuota bulanan), lalu
+  `$env:BRAVE_API_KEY="isi-key"`. Default-nya 6 akhiran × 12 kata kunci × 2 halaman = 144 permintaan.
+- **Domain terlindungi** (`.go.id`, `.ac.id`, `.sch.id`, `.mil.id`, `.or.id`, `.desa.id`, `.ponpes.id`):
+  domainnya sendiri tidak pernah dikirim, hanya **URL halaman ber-path**. Kuncinya per URL, jadi beberapa halaman
+  di satu situs yang diretas dihitung terpisah. Verifikasinya lebih ketat: situs harus hidup, isi halaman
+  memuat minimal 4 kata judol, dan **judul halaman itu sendiri** berbau judol. Ini supaya artikel resmi
+  seperti "Bahaya Judi Online" tidak ikut terkirim.
+- **mine.py** menulis `3_SCRIPT/usulan_merek.txt` dan `3_SCRIPT/usulan_kata_kunci.txt`. Frasa **tidak**
+  dipakai otomatis: tinjau dulu, lalu salin yang bagus ke `seeds.txt` di bawah `[judol]`.
+  `--apply N` menambahkan N merek teratas ke `seeds.txt`. Tiap baris seeds = 1 pencarian urlscan di `hunt.py`
+  (tanpa API key maksimal 100 per jam), jadi jangan berlebihan.
+
+### Alur berulang (paling banyak hasil)
+
+Anggota menjalankan putaran ini di komputernya sendiri. `finalize.py` diarahkan ke `3_SCRIPT/out/`
+(di-`.gitignore`) supaya tidak bentrok dengan `1_HASIL_SIAP_SUBMIT/` milik koordinator:
+
+```
+python -I -u 3_SCRIPT/hunt.py     2_DATA_MENTAH/<nama>
+python -I -u 3_SCRIPT/crt.py      2_DATA_MENTAH/<nama>
+python -I -u 3_SCRIPT/brave.py    2_DATA_MENTAH/<nama>     # kalau punya BRAVE_API_KEY
+python -I    3_SCRIPT/finalize.py 2_DATA_MENTAH 3_SCRIPT/out
+python -I -u 3_SCRIPT/snowball.py 2_DATA_MENTAH/<nama> --from 3_SCRIPT/out/detail_verifikasi.csv
+python -I    3_SCRIPT/mine.py --from 3_SCRIPT/out/detail_verifikasi.csv --apply 20
+# ulangi: hunt/crt memakai merek baru, snowball memakai situs yang baru terverifikasi
+```
+
+Yang di-push hanya `2_DATA_MENTAH/<nama>/` (dan `seeds.txt` kalau ada merek baru). Koordinator lalu
+menjalankan `finalize.py --anggota ...` ke `1_HASIL_SIAP_SUBMIT/` seperti di bagian Kerja tim.
+
+`snowball.py` mencatat situs sumber yang sudah diproses di `snowball_sudah.txt`, jadi putaran berikutnya hanya
+memproses situs yang baru terverifikasi. `seeds.txt` bisa bentrok kalau dua orang menambah merek bersamaan.
+Kalau terjadi konflik, cukup ambil semua baris dari kedua sisi.
 
 ### Kerja tim (tiap anggota punya folder sendiri)
 

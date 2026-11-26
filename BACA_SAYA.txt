@@ -25,11 +25,19 @@ ISI FOLDER
     log_pencarian.txt                 log proses pencarian terakhir
 
 3_SCRIPT/              -> Program.
-    hunt.py             cari kandidat baru di urlscan.io
+    hunt.py             cari kandidat dari judul halaman di arsip urlscan.io
+    snowball.py         ikuti link dari situs judol terverifikasi (mirror, link alternatif)
+    crt.py              cari domain BARU dari log sertifikat HTTPS (crt.sh)
+    brave.py            cari halaman judol di situs .go.id/.ac.id/.sch.id/.desa.id yang diretas
+                        (perlu $env:BRAVE_API_KEY)
+    mine.py             tambang merek & frasa dari situs terverifikasi
+                        -> usulan_merek.txt, usulan_kata_kunci.txt (TINJAU, lalu salin ke seeds.txt)
     finalize.py         cek situs, buang duplikat, susun 1_HASIL_SIAP_SUBMIT
     rules.py            kata kunci, normalisasi link (aturan duplikat lomba), whitelist
-    seeds.txt           TAMBAH nama/merek mencurigakan di sini ([judol] / [pinjol])
+    db.py               database kandidat bersama (dipakai semua pencari)
+    seeds.txt           TAMBAH nama/merek/frasa mencurigakan di sini ([judol] / [pinjol])
     detect_collect.py   cek daftar URL milik sendiri (dipakai folder 4)
+    out/                hasil finalize lokal anggota (tidak di-push)
 
 4_CEK_URL_MANUAL/      -> Cek daftar URL sendiri terhadap blocklist (tanpa internet).
     daftar_url.txt      isi URL/domain yang mau dicek, 1 per baris
@@ -42,9 +50,15 @@ CARA PAKAI (jalankan dari folder ini, di PowerShell)
 ---------------------------------------------------
 1) Ambil data terbaru tim:
      git pull
-2) Cari kandidat baru ke folder SENDIRI (maks 100 pencarian/jam tanpa API key, +- 10 menit):
-     python -I -u 3_SCRIPT/hunt.py 2_DATA_MENTAH/<nama>
-   lalu push folder 2_DATA_MENTAH/<nama> saja.
+2) Cari kandidat baru ke folder SENDIRI:
+     python -I -u 3_SCRIPT/hunt.py 2_DATA_MENTAH/<nama>      (urlscan, maks 100 pencarian/jam tanpa key)
+     python -I -u 3_SCRIPT/crt.py  2_DATA_MENTAH/<nama>      (domain baru dari sertifikat)
+     python -I -u 3_SCRIPT/brave.py 2_DATA_MENTAH/<nama>     (situs .go.id dll. yang diretas, perlu key)
+   Putaran tambahan (lihat README "Alur berulang"):
+     python -I 3_SCRIPT/finalize.py 2_DATA_MENTAH 3_SCRIPT/out
+     python -I -u 3_SCRIPT/snowball.py 2_DATA_MENTAH/<nama> --from 3_SCRIPT/out/detail_verifikasi.csv
+     python -I 3_SCRIPT/mine.py --from 3_SCRIPT/out/detail_verifikasi.csv --apply 20
+   lalu push folder 2_DATA_MENTAH/<nama> saja (+ seeds.txt kalau ada merek baru).
 3) SATU ORANG SAJA: verifikasi & susun hasil akhir + bagi per anggota (+- 5 menit):
      python -I 3_SCRIPT/finalize.py --anggota hammad,budi,sari,andi
 4) Cek URL sendiri:

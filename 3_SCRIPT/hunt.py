@@ -64,6 +64,9 @@ def main():
     a = ap.parse_args()
     key = os.environ.get("URLSCAN_API_KEY")
     idx = load()
+    if len(idx) < 100000:
+        print("!! PERINGATAN: blocklist belum lengkap (folder dns-blocklists / anti-gambling-domains belum di-clone).\n"
+              "!! Domain yang sudah dikenal publik tidak bisa ditandai 'known'. Lihat README bagian Persiapan.", flush=True)
     seeds = load_seeds()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
     f = out / "database_kandidat.csv"

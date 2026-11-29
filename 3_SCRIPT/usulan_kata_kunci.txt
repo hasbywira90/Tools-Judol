@@ -1,0 +1,154 @@
+# Frasa yang sering muncul di judul situs judol terverifikasi, belum jadi kueri.
+# TINJAU MANUAL. Yang bagus: salin ke seeds.txt di bawah [judol] (jadi kueri page.title di hunt.py).
+# Hindari frasa umum yang juga dipakai situs berita/edukasi.
+# jumlah_domain  frasa
+   58  mix parlay
+   52  pg soft
+   38  tanpa potongan
+   36  server thailand
+   30  bet 200
+   25  depo 5k
+   23  mudah menang
+   23  paling gacor
+   23  deposit qris
+   23  free spin
+   22  mudah maxwin
+   22  bola mix
+   22  bola mix parlay
+   21  no 1
+   20  member 100
+   20  new member 100
+   16  bermain slot
+   16  mudah jackpot
+   16  mami188 pos4d
+   15  akses login
+   15  gacor mudah
+   15  akun slot
+   14  daftar akun
+   14  slot tergacor
+   14  setiap hari
+   14  anti rungkad
+   14  slot deposit qris
+   14  demo pg
+   14  bonanza dengan free
+   13  slot qris
+   13  rtp tinggi
+   13  piala dunia
+   13  pilihan game
+   12  ways 2
+   12  mahjong ways 2
+   12  judi bola mix
+   12  tante777 pasti
+   12  rekomendasi situs
+   11  gacor 777
+   11  gacor anti
+   11  pg slot
+   11  minimal deposit
+   11  deposit 10k
+   11  ways 1
+   11  mahjong ways 1
+   11  slot demo pg
+   11  rekomendasi situs slot
+   10  link akses
+   10  bermain slot gacor
+   10  anti kalah
+   10  pulsa tanpa
+   10  pulsa tanpa potongan
+   10  jackpot besar
+   10  gacor server
+   10  akses situs
+   10  platform mami188
+   10  menang besar
+   10  desabet agen
+   10  tergacor mudah
+   10  jackpot jutawan
+   10  jutawan rupiah
+   10  desabet agen judi
+   10  judi slot tergacor
+   10  slot tergacor mudah
+   10  tergacor mudah jackpot
+   10  mudah jackpot jutawan
+   10  jackpot jutawan rupiah
+   10  slot akurat
+    9  slots dan live
+    9  slot 777
+    9  pola slot
+    9  daftar akun slot
+    9  bonus melimpah
+    9  soft terbaru
+    9  pg soft terbaru
+    9  akses cepat
+    9  anti blokir
+    9  spin dan simbol
+    9  slot gacor server
+    9  200 perak
+    9  bocoran slot akurat
+    8  akun demo
+    8  24 jam
+    8  888 slots
+    8  with dana
+    8  slot 88
+    8  resmi terbesar
+    8  raja slot
+    8  bonus harian
+    8  gampang jp
+    8  slot bet 200
+    8  rtp tertinggi
+    8  slot paling
+    8  super scatter
+    8  mix parlay terpercaya
+    8  olympus dengan multiplier
+    8  modal receh
+    8  pasti maxwin
+    8  slot gacor 777
+    8  juragankoin99 com
+    8  gacor tante777
+    8  slot gacor tante777
+    8  platform multibet88
+    8  bet 200 perak
+    8  1 2
+    8  ways 1 2
+    8  pilihan game online
+    8  seo semesta
+    8  semesta rekomendasi
+    8  seo semesta rekomendasi
+    8  semesta rekomendasi situs
+    7  88 slot
+    7  88 slot login
+    7  ways picks
+    7  mahjong ways picks
+    7  online resmi terbesar
+    7  1 di indonesia
+    7  hoki slot
+    7  vi t
+    7  paling mudah
+    7  masa kini
+    7  taruhan bola mix
+    7  apuestas deportivas
+    7  slot depo 5k
+    7  simbol pengganda
+    7  simbol bonus
+    7  pos4d slot
+    7  pos4d slot gacor
+    7  mami188 slot
+    7  2 3
+    7  3 pg
+    7  1 2 3
+    7  2 3 pg
+    7  3 pg soft
+    7  soft terbaru gampang
+    7  depo qris
+    7  multibet88 dan mami188
+    7  game digital
+    6  login slots
+    6  casino with
+    6  hadiah terbesar
+    6  anti rungkat
+    6  sbobet88 link
+    6  99aset live
+    6  rtp pola
+    6  menang update
+    6  update tiap
+    6  tiap jam
+    6  99aset live rtp
+    6  live rtp pola

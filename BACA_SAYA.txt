@@ -4,42 +4,87 @@ TOOLS DETEKSI LINK JUDOL & PINJOL
 ISI FOLDER
 ----------
 1_HASIL_SIAP_SUBMIT/   -> HASIL AKHIR. Ini yang dipakai untuk lomba.
-    1_JUDOL/            judol_url_0001-1000.txt, ...   (link, 1 per baris)
-                        judol_domain_0001-1000.txt, ... (domain saja)
-                        judol_semua.csv                 (domain, url)
+    URUTAN_SUBMIT.txt   SEMUA link judol, urut prioritas submit (NEW dulu, lalu known)
+    1_JUDOL/            judol_NEW_url_0001-....txt      (link NEW, 1 per baris) -> SUBMIT DULUAN
+                        judol_known_url_0001-1000.txt   (link yang sudah ada di blocklist publik,
+                                                         kemungkinan besar sudah diklaim tim lain)
+                        *_domain_*.txt                  (domain saja)
+                        judol_semua.csv                 (domain, url, status, tier)
     2_PINJOL/           sama seperti di atas, khusus pinjol (TINJAU MANUAL dulu)
     3_GABUNGAN/         judol + pinjol jadi satu (csv ada kolom kategori)
-    RINGKASAN.txt       jumlah domain per kategori + status cek duplikat
+    4_PER_ANGGOTA/      (jika pakai --anggota) <nama>/kiriman_001.txt ... maks 20 link per file
+                        = 1 kali kirim di form. Tiap link hanya ada di satu file.
+    cadangan_situs_mati.txt  judul kuat tapi situs mati saat dicek (tidak disubmit)
+    cadangan_cloaking.txt    judol hanya tampil ke Googlebot (tidak disubmit otomatis; ada usulan catatan)
+    RINGKASAN.txt       jumlah link per kategori + status cek duplikat
     detail_verifikasi.csv  detail teknis (judul, skor, status hidup) - tidak perlu dibuka
 
 2_DATA_MENTAH/<nama>/  -> Hasil pencarian tiap anggota SEBELUM disaring. JANGAN DIHAPUS
                           (contoh: 2_DATA_MENTAH/hasby/). Data baru digabung ke sini.
-    kandidat_belum_diverifikasi.csv   semua kandidat (domain, url, kategori)
     database_kandidat.csv             database lengkap untuk script
+    kandidat_belum_diverifikasi.csv   semua kandidat (domain, url, kategori, sumber)
+    snowball_sudah.txt, commoncrawl_sudah.txt   progres (supaya bisa dilanjut)
     log_pencarian.txt                 log proses pencarian terakhir
 
 3_SCRIPT/              -> Program.
-    hunt.py             cari kandidat baru di urlscan.io
+    hunt.py             cari kandidat dari judul halaman di arsip urlscan.io
+    snowball.py         ikuti link dari situs judol terverifikasi (mirror, link alternatif)
+    crt.py              cari domain BARU dari log sertifikat HTTPS (crt.sh)
+    commoncrawl.py      cari halaman judol di situs .go.id/.ac.id/.sch.id/.desa.id yang diretas
+                        (GRATIS, lewat index Common Crawl)
+    brave.py            sama, lewat mesin pencari Brave (OPSIONAL, BERBAYAR, perlu $env:BRAVE_API_KEY)
+    mine.py             tambang merek & frasa dari situs terverifikasi
+                        -> usulan_merek.txt, usulan_kata_kunci.txt (TINJAU, lalu salin ke seeds.txt)
     finalize.py         cek situs, buang duplikat, susun 1_HASIL_SIAP_SUBMIT
-    rules.py            kata kunci judol/pinjol & daftar situs resmi yang dikecualikan
-    seeds.txt           TAMBAH nama/merek mencurigakan di sini ([judol] / [pinjol])
+    rules.py            kata kunci, normalisasi link (aturan duplikat lomba), whitelist
+    db.py               database kandidat bersama (dipakai semua pencari)
+    seeds.txt           TAMBAH nama/merek/frasa mencurigakan di sini ([judol] / [pinjol])
+    tandai_submit.py    catat link yang sudah kamu kirim -> 5_SUDAH_DISUBMIT/<nama>/
     detect_collect.py   cek daftar URL milik sendiri (dipakai folder 4)
+    out/                hasil finalize lokal anggota (tidak di-push)
+
+5_SUDAH_DISUBMIT/<nama>/ -> Catatan link yang sudah DIKIRIM tiap anggota (dibuat tandai_submit.py).
+                          finalize.py tidak akan membagikan link ini lagi. JANGAN DIHAPUS.
 
 4_CEK_URL_MANUAL/      -> Cek daftar URL sendiri terhadap blocklist (tanpa internet).
     daftar_url.txt      isi URL/domain yang mau dicek, 1 per baris
     hasil_cek/          hasilnya
 
 anti-gambling-domains/, dns-blocklists/, identifying-.../
-                       -> Sumber data blocklist (jangan dihapus, dipakai script).
+                       -> Sumber data blocklist (git clone, lihat README). Dipakai script.
 
 CARA PAKAI (jalankan dari folder ini, di PowerShell)
 ---------------------------------------------------
-1) Cari kandidat baru   (maks 100 pencarian/jam tanpa API key, +- 10 menit):
-     python -I -u 3_SCRIPT/hunt.py --nama hasby     (ganti dengan namamu)
-2) KOORDINATOR saja - gabung data semua anggota & susun hasil akhir (+- 5 menit):
-     python -I 3_SCRIPT/finalize.py
-3) Cek URL sendiri:
+1) Ambil data terbaru tim:
+     git pull
+2) Cari kandidat baru (ganti hasby dengan namamu; data masuk 2_DATA_MENTAH/<nama>/):
+     python -I -u 3_SCRIPT/hunt.py --nama hasby         (urlscan, maks 100 pencarian/jam tanpa key)
+     python -I -u 3_SCRIPT/crt.py --nama hasby          (domain baru dari sertifikat)
+     python -I -u 3_SCRIPT/commoncrawl.py --nama hasby  (situs .go.id dll. yang diretas, gratis)
+     python -I -u 3_SCRIPT/brave.py --nama hasby        (opsional, berbayar)
+   Jangan hunting bersamaan dari satu WiFi (kuota urlscan per IP).
+   Putaran tambahan (lihat README "Alur berulang"):
+     python -I 3_SCRIPT/finalize.py 2_DATA_MENTAH 3_SCRIPT/out
+     python -I -u 3_SCRIPT/snowball.py --nama hasby --from 3_SCRIPT/out/detail_verifikasi.csv
+     python -I 3_SCRIPT/mine.py --from 3_SCRIPT/out/detail_verifikasi.csv --apply 20
+   lalu push folder 2_DATA_MENTAH/<nama> saja (+ seeds.txt kalau ada merek baru).
+3) KOORDINATOR saja: gabung data semua anggota, susun hasil akhir & bagi per anggota (+- 5-15 menit):
+     python -I 3_SCRIPT/finalize.py --anggota hasby,hammad,hanz,likdevsec
+4) Cek URL sendiri:
      python -I 3_SCRIPT/detect_collect.py 4_CEK_URL_MANUAL/daftar_url.txt 4_CEK_URL_MANUAL/hasil_cek
+
+PENTING SAAT SUBMIT (buka Sab 5 Des 00.00 WIB, tutup Kam 10 Des 00.00 WIB)
+---------------------------------------------------------------------------
+- Jalankan ulang langkah 2 & 3 tepat sebelum submit (situs judol cepat mati/pindah).
+- Submit sesuai URUTAN: file NEW dulu. Yang klaim pertama yang dapat poin.
+- Maks 20 link per kiriman, jeda 3 detik. Pakai file 4_PER_ANGGOTA/<nama>/kiriman_XXX.txt milikmu saja.
+- SETELAH MENGIRIM, CATAT (supaya tidak dibagikan/dikirim lagi oleh anggota lain):
+     python -I 3_SCRIPT/tandai_submit.py --nama <nama> 1 2 3      (nomor kiriman yang sudah dikirim)
+     git add 5_SUDAH_DISUBMIT/<nama> && git commit -m "submit <nama>" && git push
+- Kalau koordinator menjalankan ulang finalize.py: SEMUA git pull dulu sebelum lanjut mengirim
+  (nomor kiriman bisa berubah; link yang sudah dicatat tidak akan muncul lagi).
+- Kalau form bilang link "sudah diklaim", atau tandai_submit.py memberi peringatan: jangan kirim, kabari tim.
+- Pinjol: tinjau manual dulu, jangan langsung submit.
 
 Opsional, API key urlscan.io (gratis) agar kuota lebih besar:
      $env:URLSCAN_API_KEY="isi-key"

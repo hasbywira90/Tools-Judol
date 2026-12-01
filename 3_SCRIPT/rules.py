@@ -71,7 +71,8 @@ NEGATIVE_TITLE = ["lapor pinjol", "laporkan", "lapor judi", "stop judi", "anti j
                   "jauhi", "cegah", "pencegahan", "perangi", "perang melawan", "melawan judi", "sosialisasi",
                   "penyuluhan", "imbauan", "himbauan", "pemberantasan", "razia", "tindak tegas", "ancaman",
                   "menjerat", "rehabilitasi", "sanksi", "hukuman", "pidana", "tersangka", "diblokir",
-                  "berantas", "satgas", "edukasi", "berlesen", "malaysia", "singapore", "philippines"]
+                  "berantas", "satgas", "edukasi", "berlesen", "kejahatan", "selamatkan",
+                  "polri", "kapolsek", "kapolres", "kapolda", "malaysia", "singapore", "philippines"]
 NEGATIVE_SUFFIX = (".my", ".sg", ".ph", ".com.my", ".com.sg")
 # potongan nama domain yang menandakan target luar Indonesia
 NEGATIVE_DOMAIN_PART = ("berlesen",)

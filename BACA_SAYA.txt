@@ -1,3 +1,13 @@
+!!! HACKATHON 303: FORMAT BARU !!!
+Submit Minggu 6 Des 2026, 00.01-23.59 WIB. 1 submission = 1 seed domain + claims.json + dossier PDF.
+Baca 6_SUBMISSION/PANDUAN.md. Alur kirim massal URL di bawah (20 link per form, tutup 10 Des) SUDAH TIDAK BERLAKU.
+  python -I -u 3_SCRIPT/h303/pilih_seed.py --cek 30      (sekali: antrian seed per operator)
+  python -I -u 3_SCRIPT/h303/bukti.py <domain>
+  python -I -u 3_SCRIPT/h303/klaster.py <domain>
+  python -I    3_SCRIPT/h303/dossier.py <domain>
+  python -I    3_SCRIPT/h303/validasi.py <domain>
+  python -I    3_SCRIPT/h303/log_submit.py cek <domain>   (sebelum submit; setelahnya: catat)
+
 TOOLS DETEKSI LINK JUDOL & PINJOL
 =================================
 

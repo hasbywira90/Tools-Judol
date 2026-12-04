@@ -1,0 +1,7 @@
+{
+  "_petunjuk": "Salin file ini menjadi tim.json (tidak di-push, ada di .gitignore) lalu isi. team & contact harus sama dengan pendaftaran di dashboard imphnen.",
+  "team": "ISI NAMA TIM",
+  "contact": "ISI-EMAIL-KETUA@example.com",
+  "anggota": ["hasby", "hammad", "hanz", "likdevsec"],
+  "tools_tambahan": []
+}

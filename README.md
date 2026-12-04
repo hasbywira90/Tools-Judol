@@ -1,5 +1,19 @@
 # Tools Deteksi Link Judol & Pinjol
 
+> **Hackathon 303 (5–6 Des 2026) memakai format baru: 1 submission = 1 seed domain + `claims.json` + dossier PDF.**
+> Pipeline-nya ada di `3_SCRIPT/h303/`. Panduan lengkap: **[6_SUBMISSION/PANDUAN.md](6_SUBMISSION/PANDUAN.md)**.
+> Submit: **Minggu 6 Des 2026, 00.01–23.59 WIB** (deck TM revisi). Alur "kirim massal URL / 20 link per form" di bawah
+> **tidak berlaku lagi**. Data di `1_HASIL_SIAP_SUBMIT/` dan `2_DATA_MENTAH/` tetap berguna sebagai kandidat seed.
+>
+> ```
+> python -I -u 3_SCRIPT/h303/pilih_seed.py --cek 30 # antrian 1 seed per operator dari data kandidat tim
+> python -I -u 3_SCRIPT/h303/bukti.py   <domain>   # kumpulkan bukti pasif + screenshot Edge + AI Netra
+> python -I -u 3_SCRIPT/h303/klaster.py <domain>   # pivot klaster (urlscan favicon/judul, data tim) + timeline rotasi
+> python -I    3_SCRIPT/h303/dossier.py <domain>   # dossier.pdf + claims.json (evidence_page dihitung otomatis)
+> python -I    3_SCRIPT/h303/validasi.py <domain>  # checklist Lampiran C, 0 FAIL = siap submit
+> python -I    3_SCRIPT/h303/log_submit.py cek|catat|update|status <domain>   # jeda 5 menit, kuota 60, 5 update
+> ```
+
 Mencari, memverifikasi, dan mengumpulkan link/domain judi online (judol) dan pinjaman online (pinjol) mencurigakan dari beberapa sumber publik: urlscan.io, link di dalam situs judol (snowball), log sertifikat HTTPS (crt.sh), index Common Crawl, dan (opsional, berbayar) mesin pencari Brave. Hasilnya disusun rapi per 1000 link dan tanpa duplikat.
 
 Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
@@ -12,6 +26,7 @@ Panduan lengkap isi folder ada di [BACA_SAYA.txt](BACA_SAYA.txt).
 | `2_DATA_MENTAH/<nama>/` | Kandidat hasil pencarian tiap anggota, sebelum disaring |
 | `3_SCRIPT/` | Program: pencari (`hunt.py`, `snowball.py`, `crt.py`, `commoncrawl.py`, `brave.py`), `mine.py`, `finalize.py`, `rules.py`, `db.py`, `seeds.txt`, `detect_collect.py` |
 | `4_CEK_URL_MANUAL/` | Cek daftar URL sendiri terhadap blocklist |
+| `6_SUBMISSION/` | **Hackathon 303**: `tim.json` (isi sendiri, tidak di-push), satu folder per seed (`bukti.json`, `manual.json`, `ss/`, `raw/`, `dossier.pdf`, `claims.json`), `_log_ai.jsonl` |
 | `5_SUDAH_DISUBMIT/<nama>/` | Catatan link yang sudah dikirim tiap anggota (`tandai_submit.py`). Tidak dibagikan lagi oleh `finalize.py` |
 
 ## Persiapan (WAJIB, sekali saja)

@@ -1,0 +1,3 @@
+# Hanya untuk pipeline Hackathon 303 (3_SCRIPT/h303). Script lama tetap tanpa library tambahan.
+pypdf>=4.0     # baca teks PDF: hitung evidence_page & validasi text layer
+Pillow>=10.0   # screenshot layar (ImageGrab) + metadata PNG

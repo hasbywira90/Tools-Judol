@@ -2,6 +2,38 @@
 
 Versi tools ada di file [`VERSION`](VERSION).
 
+## v0.4.0 (4 Des 2026)
+
+Fokus: menyesuaikan tools ke **Handbook Hackathon 303 v1.0** dan **deck TM revisi**. Satu submission sekarang terdiri
+dari seed domain, `claims.json`, dan dossier PDF. Yang dinilai kualitas bukti per `item_code`, bukan jumlah URL.
+
+- Pipeline baru `3_SCRIPT/h303/` + panduan `6_SUBMISSION/PANDUAN.md`:
+  - `bukti.py`: pengumpulan bukti **pasif**: GET halaman & link yang ditautkan, DNS via DoH, ASN (Team Cymru), RDAP/WHOIS,
+    sertifikat TLS live + crt.sh/CertSpotter, favicon mmh3, ID pelacak, jaringan iklan, klaim legal, link APK,
+    halaman link alternatif, profil mirror dan sinyal klaster per kelas (kuat/lemah), arsip urlscan/Wayback.
+  - `layar.py`: screenshot jendela Edge sungguhan (bar URL asli terlihat) dengan profil sementara terpisah dan DoH.
+  - `netra.py`: klien AI wajib (DeepSeek Uncensored via Netra), batas 30 RPM, log jejak `_log_ai.jsonl`. Hasil
+    ekstraksi AI dicocokkan ulang ke teks sumber. AI tidak menentukan klaim.
+  - `dossier.py`: klaim diputuskan aturan deterministik, struktur Lampiran D, HTML→PDF via Edge headless.
+    `evidence_page` dihitung dari teks PDF yang sudah jadi.
+  - `validasi.py`: checklist Lampiran C + simulasi verifikasi panitia: item_code, halaman bukti, `found_at` ≤24 jam,
+    text layer, ≤25 MB, kutipan ada di respons mentah, screenshot unik, NIK/HP/kredensial, jejak AI, situs masih aktif.
+  - `pilih_seed.py`: mengelompokkan ±6.000 kandidat tim per operator (merek ber-angka di nama domain, label sama,
+    judul yang menyebut satu merek; merek generik seperti `slot88` diabaikan). Memilih satu seed per operator
+    (diutamakan domain bermerek milik sendiri, bukan situs sah yang diretas) dan mengecek langsung N teratas.
+    Hasilnya `_antrian_seed.csv`, bisa dibagi per anggota.
+  - `klaster.py`: pivot pasif dari arsip urlscan (favicon SHA-256 dan judul sama), data kandidat tim, dan crt.sh
+    (opsional). Kandidat diuji dengan aturan anggota yang sama dengan bukti.py. Timeline rotasi per domain dari
+    RDAP, urlscan, dan Wayback CDX, plus peta sinyal bersama. KLASTER_DOSSIER diklaim hanya kalau setiap domain
+    punya tanggal dan arsip. Opsi `--arsip` untuk mengarsipkan domain yang belum punya.
+  - `log_submit.py`: log submission tim (`_log_submit.json`, di-push). Mengecek jendela 6 Des, jeda 5 menit, kuota
+    60, update maks 5x, klaster ke-5 (x0,5), seed yang beririsan dengan klaster lain, dan PDF dobel. Juga dipanggil
+    oleh validasi.py.
+  - Dossier: bagian 4b "Timeline rotasi domain dan peta jaringan" dengan marker KLASTER_DOSSIER sendiri.
+  - `tes_h303.py`: 29 tes unit.
+- DEEP_* tidak pernah diklaim (deck TM: pasif, tanpa uji celah atau akses).
+- `requirements.txt` (pypdf, Pillow) khusus pipeline baru. `.gitignore`: `6_SUBMISSION/tim.json`, `.env`.
+
 ## v0.3.0 (26 Nov 2026)
 
 Fokus: lebih banyak entri **Valid** dan lebih sedikit **Duplikat** sesuai aturan IMPHNEN, plus sumber pencarian baru.

@@ -9,3 +9,10 @@ __pycache__/
 *.pyc
 *.tmp
 3_SCRIPT/out/
+
+# Hackathon 303 (format seed + claims.json + dossier PDF)
+6_SUBMISSION/tim.json
+6_SUBMISSION/_netra_rpm.json
+6_SUBMISSION/*/dossier.html
+.env
+*.env
